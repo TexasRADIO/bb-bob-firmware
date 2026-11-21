@@ -13,7 +13,8 @@
  *      UFW entry (the vendor tools' check), keeping each app sector's CRC16:
  *      a damaged or truncated package is refused before anything is erased;
  *   3. writes the app area [0x4000, 0x93000) and BB-BOB's exact immutable
- *      timbre [0xA0000, 0xB4000) and art [0xE8000, 0xFC000) slots, sector by
+ *      timbre [0xA0000, 0xB4000), show/voice [0xB4000, 0xDC000) and art
+ *      [0xE8000, 0xFC000) slots, sector by
  *      sector, skipping sectors that are already equal and verifying each one; a sector that
  *      comes in different from the checked pass is read again, never written;
  *      the flash head (SPL, isd_config) is never written;
@@ -33,6 +34,8 @@
 #define LDR_APP_HI 0x93000u
 #define LDR_TIMBRE_LO 0xA0000u
 #define LDR_TIMBRE_HI 0xB4000u
+#define LDR_VOICE_LO 0xB4000u                   /* R38: the rest of the library area, below the user presets (0xDC000) */
+#define LDR_VOICE_HI 0xDC000u
 #define LDR_ART_LO 0xE8000u
 #define LDR_ART_HI 0xFC000u
 #define LDR_REC_LO 0x93000u                     /* update records live above the app ... */
@@ -156,7 +159,7 @@ static int ldr_session(void)
     static uint16_t sc[LDR_NSEC];
     uint32_t i, fl_off, fl_size, ota_off, ota_len, key, s, want = ~0u, done = 0;
     const uint32_t write_total = (LDR_APP_HI - LDR_APP_LO) +
-        (LDR_TIMBRE_HI - LDR_TIMBRE_LO) + (LDR_ART_HI - LDR_ART_LO);
+        (LDR_TIMBRE_HI - LDR_TIMBRE_LO) + (LDR_VOICE_HI - LDR_VOICE_LO) + (LDR_ART_HI - LDR_ART_LO);
     int rc;
     /* 1. UFW header + entry list (ota.c; it leaves the entries decoded in hdr) */
     if ((rc = ota_ufw(hdr, &fl_off, &fl_size, &ota_off, &ota_len)) != 0)
@@ -177,9 +180,10 @@ static int ldr_session(void)
     /* 2b. the whole package first: nothing is erased for a damaged one */
     if ((rc = ldr_check(fl_off, fl_size, want, sc, sec)) != 0)
         return rc;
-    /* 3. application and the two exact BB-BOB bank slots. */
+    /* 3. application and the three exact BB-BOB bank slots. */
     if ((rc = ldr_write_range(fl_off, LDR_APP_LO, LDR_APP_HI, sc, sec, cur, &done, write_total)) != 0 ||
         (rc = ldr_write_range(fl_off, LDR_TIMBRE_LO, LDR_TIMBRE_HI, sc, sec, cur, &done, write_total)) != 0 ||
+        (rc = ldr_write_range(fl_off, LDR_VOICE_LO, LDR_VOICE_HI, sc, sec, cur, &done, write_total)) != 0 ||
         (rc = ldr_write_range(fl_off, LDR_ART_LO, LDR_ART_HI, sc, sec, cur, &done, write_total)) != 0)
         return rc;
     /* 4. finish: the host confirms, the record goes, the SPL boots the app */

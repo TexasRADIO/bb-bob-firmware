@@ -16,10 +16,10 @@
 #define RING_PUBLISH() __asm__ volatile("" ::: "memory")
 #include "fm1_time.h"
 #include "fm1_sys.h"
-/* BB-BOB's release loader writes the application plus its two exact immutable
- * bank slots. It never writes the flash head or any other user/calibration area. */
+/* BB-BOB's release loader writes the application plus its three exact immutable
+ * bank slots (timbre + show/voice are one contiguous range, 0xA0000-0xDC000). It never writes the flash head or any other user/calibration area. */
 #define FL_RANGE_OK(off, n) (FL_IN(off, n, 0x4000u, 0x97000u) || \
-                             FL_IN(off, n, 0xA0000u, 0xB4000u) || \
+                             FL_IN(off, n, 0xA0000u, 0xDC000u) || \
                              FL_IN(off, n, 0xE0000u, 0xFC000u))
 #include "fm1_flash.h"
 #include "../src/libc.c"

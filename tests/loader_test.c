@@ -85,7 +85,7 @@ static int ldr_fread(uint32_t off, void *p, uint32_t n) { memcpy(p, nor + off, n
 static int ldr_erase(uint32_t off)
 {
     int allowed = (off >= 0x4000u && off < 0x97000u) ||
-                  (off >= 0xA0000u && off < 0xB4000u) ||
+                  (off >= 0xA0000u && off < 0xDC000u) ||
                   (off >= 0xE0000u && off < 0xFC000u);
     if (!allowed || (off & 0xFFFu)) bad_range++;
     if (off < 0x4000u) { printf("ERASE IN THE HEAD %#x\n", off); exit(1); }
@@ -98,7 +98,7 @@ static int ldr_prog(uint32_t off, const void *p, uint32_t n)
     const uint8_t *s = p;
     uint32_t i;
     int allowed = (off >= 0x4000u && off + n <= 0x93000u) ||
-                  (off >= 0xA0000u && off + n <= 0xB4000u) ||
+                  (off >= 0xA0000u && off + n <= 0xDC000u) ||
                   (off >= 0xE8000u && off + n <= 0xFC000u);
     if (!allowed || ((off & 0xFFu) + n) > 256u) bad_range++;
     for (i = 0; i < n; i++) nor[off + i] &= s[i];
@@ -145,7 +145,7 @@ static int check(const char *what, int ok) { printf("%-56s %s\n", what, ok ? "ok
 int main(int argc, char **argv)
 {
     size_t olen;
-    static uint8_t user[0x1000];
+    static uint8_t user[0x1000], presets[0x1000];
     uint8_t *old, head[0x4000];
     uint32_t ofo, nfo, i;
     int bad = 0, rc;
@@ -165,9 +165,12 @@ int main(int argc, char **argv)
         ota_wr16(r, ota_crc16(r + 2, 78, 0));
         memcpy(nor + 0xE4F00, r, sizeof r);
         memcpy(nor + 0xE8F00, r, sizeof r);
-        for (i = 0; i < 0x1000u; i++) nor[0xC0000 + i] = (uint8_t)(i * 7u);
-        memcpy(nor + 0xC0F00, r, sizeof r);
-        memcpy(user, nor + 0xC0000, sizeof user);
+        for (i = 0; i < 0x1000u; i++) nor[0x98000 + i] = (uint8_t)(i * 7u);   /* projects */
+        memcpy(nor + 0x98F00, r, sizeof r);
+        memcpy(user, nor + 0x98000, sizeof user);
+        for (i = 0; i < 0x1000u; i++) nor[0xDC000 + i] = (uint8_t)(i * 13u);  /* user presets */
+        memcpy(nor + 0xDCF00, r, sizeof r);
+        memcpy(presets, nor + 0xDC000, sizeof presets);
     }
     /* a damaged package (one byte deep in the app area): refused before anything is erased */
     {
@@ -189,13 +192,15 @@ int main(int argc, char **argv)
     flip_addr = 0xFFFFFFFFu;
     bad += check("app area == the new package's flash.bin", !memcmp(nor + 0x4000, logical + nfo + 0x4000, 0x93000 - 0x4000));
     bad += check("timbre bank == the new package's flash.bin", !memcmp(nor + 0xA0000, logical + nfo + 0xA0000, 0x14000));
+    bad += check("show/voice bank == the new package's flash.bin", !memcmp(nor + 0xB4000, logical + nfo + 0xB4000, 0x28000));
     bad += check("art bank == the new package's flash.bin", !memcmp(nor + 0xE8000, logical + nfo + 0xE8000, 0x14000));
     bad += check("flash head [0, 0x4000) untouched", !memcmp(nor, head, sizeof head));
     bad += check("finish asked (0xF0000000)", f0_asked >= 1);
     bad += check("update record cleared; old stock record replaced by verified art bank",
                  record_cleared && nor[0xE4F06] == 0xFF &&
                  !memcmp(nor + 0xE8F00, logical + nfo + 0xE8F00, 0x100));
-    bad += check("user data outside BB-BOB's two bank slots is kept", !memcmp(nor + 0xC0000, user, sizeof user));
+    bad += check("projects (0x97000) outside BB-BOB's bank slots are kept", !memcmp(nor + 0x98000, user, sizeof user));
+    bad += check("user presets (0xDC000) are kept", !memcmp(nor + 0xDC000, presets, sizeof presets));
     bad += check("no write outside the allowed windows", bad_range == 0);
     /* same package again: nothing to erase */
     erases = 0; requests = 0;
