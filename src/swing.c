@@ -366,6 +366,13 @@ static void call_pick(sw_engine *e,uint32_t pool) {
  #endif
 }
 #ifdef SW_WITH_CUE
+/* Option D (Joe, 3 Nov; confirmed by ear 21 Nov): reconstruction lowpass after the call's linear
+   interpolation, audio context only. {b0,a1,a2 of section 1; a1,a2 of section 2; section-2 gain}.
+   Section 2 is b=(1,2,1)*gain so the cascade keeps unity DC gain. Row 0: 1.7 kHz (3.6 kHz calls); row 1: 2.8 kHz (6 kHz). */
+static float call_lp[4];
+static const float call_lp_coef[2][6]={
+ {0.000159709f,-1.589420732f,0.637210024f,-1.778390206f,0.831861264f,1.f},
+ {0.000987595f,-1.356241987f,0.471814432f,-1.604454217f,0.741178119f,1.f}};
 SW_RAM_AUDIO static float call_sample(sw_engine *e) {
  #if defined(SW_CALL_HUFFMAN_BITS) && (SW_CALL_HUFFMAN_BITS < 1 || SW_CALL_HUFFMAN_BITS > 8)
  #error Unsupported call prefix table size
@@ -377,8 +384,14 @@ SW_RAM_AUDIO static float call_sample(sw_engine *e) {
  if(external) {const sw_bank_clip c=*audio_call_clip(e->cue_kind);data=c.pcm;frames=c.samples;initial=c.initial;initial_index=c.step_index;step=(c.rate*4096u+SW_RATE/2u)/SW_RATE;}
  else
  #endif
- {data=call_data_table[e->cue_kind];frames=call_frame_table[e->cue_kind];initial=call_initial_table[e->cue_kind];step=SW_CALL_STEP;}
- if(!e->cue_position) {e->call_decoded=e->call_bit_position=0;e->call_predictor=e->call_previous=initial;e->call_step_index=(int32_t)initial_index;}
+ {data=call_data_table[e->cue_kind];frames=call_frame_table[e->cue_kind];initial=call_initial_table[e->cue_kind];
+  #ifdef SW_CALL_PER_CALL_RATE
+  step=sw_call_step[e->cue_kind];
+  #else
+  step=SW_CALL_STEP;
+  #endif
+ }
+ if(!e->cue_position) {e->call_decoded=e->call_bit_position=0;e->call_predictor=e->call_previous=initial;e->call_step_index=(int32_t)initial_index;call_lp[0]=call_lp[1]=call_lp[2]=call_lp[3]=0;}
  while(e->call_decoded<=at&&e->call_decoded+1<frames) {
   uint32_t code;
   #ifdef SW_WITH_BANK
@@ -403,7 +416,11 @@ SW_RAM_AUDIO static float call_sample(sw_engine *e) {
  }
  float fraction=(e->cue_position&4095u)*(1.f/4096.f);
  float value=(e->call_decoded==at)?(float)e->call_predictor:(float)e->call_previous+((float)e->call_predictor-(float)e->call_previous)*fraction;
- e->cue_position+=step;return value*(.24f/32768.f);
+ e->cue_position+=step;
+ {const float *c=call_lp_coef[step>SW_CALL_STEP];float x=value,y;
+  y=c[0]*x+call_lp[0];call_lp[0]=2.f*c[0]*x-c[1]*y+call_lp[1];call_lp[1]=c[0]*x-c[2]*y;x=y;
+  y=x+call_lp[2];call_lp[2]=2.f*x-c[3]*y+call_lp[3];call_lp[3]=x-c[4]*y;value=c[5]*y;}
+ return value*(.24f/32768.f);
 }
 #endif
 void sw_call_tables_boot(void (*watchdog)(void)) {
