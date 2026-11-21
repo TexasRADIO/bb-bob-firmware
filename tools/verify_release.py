@@ -10,7 +10,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "vendor/fm1/tools"))
 import lz4blk
-from embed_banks import ART_OFFSET, PRODUCT, SLOT_BYTES, TIMBRE_OFFSET, decode, unpack
+from embed_banks import ART_OFFSET, PRODUCT, SLOT_BYTES, TIMBRE_OFFSET, VOICE_BYTES, VOICE_OFFSET, decode, unpack
 from identity import check as check_identity
 
 
@@ -36,6 +36,10 @@ def main():
         raise ValueError("timbre bank mismatch")
     if sha(flash[ART_OFFSET:ART_OFFSET + SLOT_BYTES]) != expected["art_sha256"]:
         raise ValueError("art bank mismatch")
+    if "voice_sha256" in expected and sha(flash[VOICE_OFFSET:VOICE_OFFSET + VOICE_BYTES]) != expected["voice_sha256"]:
+        raise ValueError("show/voice bank mismatch")
+    if expected.get("revision", 0) >= 38 and "voice_sha256" not in expected:
+        raise ValueError("R38+ manifest must pin the show/voice bank (voice_sha256)")
     at, loader = 64, bytearray()
     while at < len(ota):
         compressed, plain = struct.unpack_from("<II", ota, at)
