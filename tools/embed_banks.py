@@ -16,6 +16,8 @@ PRODUCT = load_identity()["product_id"]
 TIMBRE_OFFSET = 0xA0000
 ART_OFFSET = 0xE8000
 SLOT_BYTES = 81920
+VOICE_OFFSET = 0xB4000  # R38 show/voice bank, up to the user presets at 0xDC000
+VOICE_BYTES = 0xDC000 - 0xB4000
 
 
 def decode(data, key=0xFFFF):
@@ -75,6 +77,7 @@ def main():
     parser.add_argument("--base", type=Path, required=True)
     parser.add_argument("--timbres", type=Path, required=True)
     parser.add_argument("--art", type=Path, required=True)
+    parser.add_argument("--voice", type=Path, required=True, help="R38 show/voice bank (163,840 bytes)")
     parser.add_argument("--loader", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
@@ -88,10 +91,13 @@ def main():
     if len(flash) > 0x100000:
         raise ValueError("base flash image exceeds the device flash size")
     flash += b"\xFF" * (0x100000 - len(flash))
-    for offset, data in ((TIMBRE_OFFSET, timbres), (ART_OFFSET, art)):
-        if any(byte != 0xFF for byte in flash[offset:offset + SLOT_BYTES]):
+    voice = args.voice.read_bytes()
+    if len(voice) != VOICE_BYTES or voice[:4] != b"BBVB":
+        raise ValueError("the voice bank must be a BBVB image of exactly 163840 bytes")
+    for offset, data in ((TIMBRE_OFFSET, timbres), (VOICE_OFFSET, voice), (ART_OFFSET, art)):
+        if any(byte != 0xFF for byte in flash[offset:offset + len(data)]):
             raise ValueError(f"base flash region {offset:#x} is not blank")
-        flash[offset:offset + SLOT_BYTES] = data
+        flash[offset:offset + len(data)] = data
     loader = args.loader.read_bytes()
     if not 0 < len(loader) <= 0x14000:
         raise ValueError("loader size outside RAM-loader bound")

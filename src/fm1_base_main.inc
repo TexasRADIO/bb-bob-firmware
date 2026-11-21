@@ -13,6 +13,9 @@
 #include "fm1_timer.h"
 #include "fm1_audio.h"
 #include "fm1_adc.h"
+#ifdef SW_WITH_VOICE_BANK
+#include "voice_bank.h"
+#endif
 #include "fm1_lcd_hw.h"
 #include "../vendor/fm1/src/libc.c"
 #include "../vendor/fm1/src/lcd.c"
@@ -404,9 +407,16 @@ void fm1_cstart(void) {
  #ifdef SW_WITH_TIMBRE_BANK
  fl_plain_window_init();
  sw_timbre_bank_boot(fm1_xip_ptr(SW_TB_FLASH_OFFSET),SW_TB_SLOT_BYTES,fm1_wdt_feed);
+ #ifdef SW_WITH_VOICE_BANK
+ /* R38: validate the show/voice slot in place; the period boot below copies from it. */
+ sw_voice_bank_boot(fm1_xip_ptr(SW_VB_FLASH_OFFSET),SW_VB_SLOT_BYTES,fm1_wdt_feed);
+ #endif
  sw_period_timbres_boot(fm1_wdt_feed);
  sw_call_tables_boot(fm1_wdt_feed);
  boot_timbre_ready=sw_timbre_bank_status()==SW_TB_READY;
+ #ifdef SW_WITH_VOICE_BANK
+ boot_timbre_ready=boot_timbre_ready&&sw_voice_bank_status()==SW_VB_READY;  /* either missing: the existing reinstall-banks notice */
+ #endif
  #endif
  sw_init(&band,301026u);sw_panel_init(&panel);sw_showbill_init(&showbill);sw_showbill_set_art(0);band.master=band.master_target=0;
  bob_editor_init();

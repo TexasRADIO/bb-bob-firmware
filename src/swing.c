@@ -40,32 +40,59 @@ static void clear(void *p, uint32_t n) { uint8_t *b=p; while(n--) *b++=0; }
  * all 27,200 bytes once, avoiding a partial cache, eviction policy or musical
  * reduction. Native builds keep their original pointers unless the exact
  * target path is requested explicitly for parity testing. */
+#ifdef SW_WITH_VOICE_BANK
+#ifndef SW_TARGET_PERIOD_CACHE
+#error SW_WITH_VOICE_BANK needs SW_TARGET_PERIOD_CACHE: the bank is read only by the boot copy
+#endif
+#include "voice_bank.h"
+#ifdef __APPLE__
+#define SW_VB_POOL __attribute__((section("__DATA,__period_cache"),aligned(4)))
+#else
+#define SW_VB_POOL __attribute__((section(".pool"),aligned(4)))
+#endif
+/* Until a READY voice bank is copied, these point at the zeroed pool caches: silent, never unmapped. */
+static uint8_t period_archtop_cache[4][SW_ARCHTOP_LENGTH] SW_VB_POOL;
+static uint8_t period_kick_cache[2][SW_ACOUSTIC_KICK_LENGTH] SW_VB_POOL;
+static uint8_t period_snare_cache[2][SW_SNARE_LENGTH] SW_VB_POOL;
+static uint8_t period_hat_cache[2][SW_ACOUSTIC_HAT_LENGTH] SW_VB_POOL;
+static const uint8_t (*period_archtop)[SW_ARCHTOP_LENGTH]=period_archtop_cache;
+static const uint8_t (*period_kick)[SW_ACOUSTIC_KICK_LENGTH]=period_kick_cache;
+static const uint8_t (*period_snare)[SW_SNARE_LENGTH]=period_snare_cache;
+static const uint8_t (*period_hat)[SW_ACOUSTIC_HAT_LENGTH]=period_hat_cache;
+#else
 static const uint8_t (*period_archtop)[SW_ARCHTOP_LENGTH]=sw_archtop_pcm;
 static const uint8_t (*period_kick)[SW_ACOUSTIC_KICK_LENGTH]=sw_acoustic_kick_pcm;
 static const uint8_t (*period_snare)[SW_SNARE_LENGTH]=sw_snare_pcm;
 static const uint8_t (*period_hat)[SW_ACOUSTIC_HAT_LENGTH]=sw_acoustic_hat_pcm;
+#endif
 #ifdef SW_TARGET_PERIOD_CACHE
 #ifdef __APPLE__
 #define SW_PERIOD_POOL __attribute__((section("__DATA,__period_cache"),aligned(4)))
 #else
 #define SW_PERIOD_POOL __attribute__((section(".pool"),aligned(4)))
 #endif
+#ifndef SW_WITH_VOICE_BANK
 static uint8_t period_archtop_cache[4][SW_ARCHTOP_LENGTH] SW_PERIOD_POOL;
 static uint8_t period_kick_cache[2][SW_ACOUSTIC_KICK_LENGTH] SW_PERIOD_POOL;
 static uint8_t period_snare_cache[2][SW_SNARE_LENGTH] SW_PERIOD_POOL;
 static uint8_t period_hat_cache[2][SW_ACOUSTIC_HAT_LENGTH] SW_PERIOD_POOL;
+#endif
 #endif
 #ifdef SW_TARGET_PERIOD_CACHE
 static void sw_hot_tables_boot(void (*watchdog)(void));
 #endif
 void sw_period_timbres_boot(void (*watchdog)(void)) {
 #ifdef SW_TARGET_PERIOD_CACHE
+ #ifdef SW_WITH_VOICE_BANK
+ const uint8_t *sources[]={sw_voice_bank_entry(SW_VB_ARCHTOP),sw_voice_bank_entry(SW_VB_KICK),sw_voice_bank_entry(SW_VB_SNARE),sw_voice_bank_entry(SW_VB_HAT)};
+ #else
  const uint8_t *sources[]={&sw_archtop_pcm[0][0],&sw_acoustic_kick_pcm[0][0],&sw_snare_pcm[0][0],&sw_acoustic_hat_pcm[0][0]};
+ #endif
  uint8_t *targets[]={&period_archtop_cache[0][0],&period_kick_cache[0][0],&period_snare_cache[0][0],&period_hat_cache[0][0]};
- const uint32_t lengths[]={sizeof sw_archtop_pcm,sizeof sw_acoustic_kick_pcm,sizeof sw_snare_pcm,sizeof sw_acoustic_hat_pcm};
+ const uint32_t lengths[]={sizeof period_archtop_cache,sizeof period_kick_cache,sizeof period_snare_cache,sizeof period_hat_cache};
  uint32_t copied=0;
  for(uint32_t part=0;part<4;part++)for(uint32_t i=0;i<lengths[part];i++) {
-  targets[part][i]=sources[part][i];
+  targets[part][i]=sources[part]?sources[part][i]:0u;  /* a missing voice bank leaves the instrument silent */
   if(watchdog&&!(++copied&1023u))watchdog();
  }
  sw_hot_tables_boot(watchdog);

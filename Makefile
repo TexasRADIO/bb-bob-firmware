@@ -3,12 +3,13 @@
 BASE_PACKAGE ?= release/BB-BOB-r37-app-base.fwsc
 TIMBRES ?= release/timbres.bank
 ART ?= release/art.bank
+VOICE ?= release/voice.bank
 LOADER ?= release/BB-BOB-r37-loader.bin
 OUTPUT ?= release/BB-BOB-r37-editor-hub.fwsc
 
 package:
 	PYTHONDONTWRITEBYTECODE=1 python3 tools/embed_banks.py \
-	  --base "$(BASE_PACKAGE)" --timbres "$(TIMBRES)" --art "$(ART)" \
+	  --base "$(BASE_PACKAGE)" --timbres "$(TIMBRES)" --art "$(ART)" --voice "$(VOICE)" \
 	  --loader "$(LOADER)" --output "$(OUTPUT)"
 
 verify:
