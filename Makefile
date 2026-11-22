@@ -1,11 +1,11 @@
 .PHONY: package verify test
 
-BASE_PACKAGE ?= release/BB-BOB-r39-app-base.fwsc
+BASE_PACKAGE ?= release/BB-BOB-r39-app-base-final.fwsc
 TIMBRES ?= release/timbres.bank
 ART ?= release/art.bank
 VOICE ?= release/voice.bank
 LOADER ?= release/BB-BOB-r39-loader.bin
-OUTPUT ?= release/BB-BOB-r39-art-candidate.fwsc
+OUTPUT ?= release/BB-BOB-r39-art-candidate-final.fwsc
 
 package:
 	PYTHONDONTWRITEBYTECODE=1 python3 tools/embed_banks.py \

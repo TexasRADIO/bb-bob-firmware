@@ -10,7 +10,7 @@ The R38 sound changes are included: the approved B/Option D calls and exact arch
 
 ## Bank and memory
 
-- App: 564,328 bytes; 17,236 bytes below the image bound.
+- App: 564,776 bytes; 16,788 bytes below the image bound.
 - Fixed RAM headroom: 5,092 bytes, including the existing minimum 4 KiB reserve checked by the build.
 - Pool headroom: 30,328 bytes. No extra art mirror or framebuffer is allocated.
 - RAMTEXT headroom: 21,688 bytes.
@@ -26,9 +26,9 @@ The four supplied R38 patches were applied without conflicts to public R37 sourc
 
 ```
 python3 tools/identity.py
-python3 tools/voice_bank.py --output build/r39-complete
-JIELI_TOOLCHAIN=/path/to/jieli-linux-toolchains-20260730.1 python3 tools/build_target.py --base-machine --output-dir build/r39-complete --frozen-cue-sha256 9eb481b61772b5f6e8397af6d8ea58bcf85b9ad36e697bfc0f2da31ff8101f9d
-AC79_SDK=/path/to/ac79-sdk python3 tools/package_full_install_r117.py --target build/r39-complete --output release/BB-BOB-r39-app-base.fwsc
+python3 tools/voice_bank.py --output build/r39-final
+JIELI_TOOLCHAIN=/path/to/jieli-linux-toolchains-20260730.1 python3 tools/build_target.py --base-machine --output-dir build/r39-final --frozen-cue-sha256 9eb481b61772b5f6e8397af6d8ea58bcf85b9ad36e697bfc0f2da31ff8101f9d
+AC79_SDK=/path/to/ac79-sdk python3 tools/package_full_install_r117.py --target build/r39-final --output release/BB-BOB-r39-app-base-final.fwsc
 make package
 make all test
 make sanitize
