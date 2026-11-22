@@ -1,11 +1,11 @@
 .PHONY: package verify test
 
-BASE_PACKAGE ?= release/BB-BOB-r37-app-base.fwsc
+BASE_PACKAGE ?= release/BB-BOB-r39-app-base.fwsc
 TIMBRES ?= release/timbres.bank
 ART ?= release/art.bank
 VOICE ?= release/voice.bank
-LOADER ?= release/BB-BOB-r37-loader.bin
-OUTPUT ?= release/BB-BOB-r37-editor-hub.fwsc
+LOADER ?= release/BB-BOB-r39-loader.bin
+OUTPUT ?= release/BB-BOB-r39-art-candidate.fwsc
 
 package:
 	PYTHONDONTWRITEBYTECODE=1 python3 tools/embed_banks.py \
@@ -18,13 +18,13 @@ verify:
 
 build/host/dance-hall-test: tests/dance_hall_test.c $(wildcard src/*.[ch]) build/classic_bank.h build/host/showbill_calls.h
 	mkdir -p build/host
-	$(CC) -std=c11 -O2 -ffp-contract=off -Wall -Wextra -Werror -Wno-unused-function -Wno-misleading-indentation -DSW_WITH_CUE=1 -DSW_WITH_ART=1 -DSW_TARGET_SCORE_SMALL=1 -Ibuild/host -Ibuild/target-base-machine -Isrc -Ibuild tests/dance_hall_test.c src/swing.c src/panel.c src/showbill.c src/display.c src/art_bank.c src/bank.c src/rodeo.c src/bob_identity.c -lm -o $@
+	$(CC) -std=c11 -O2 -ffp-contract=off -Wall -Wextra -Werror -Wno-unused-function -Wno-misleading-indentation -DSW_WITH_CUE=1 -DSW_WITH_ART=1 -DSW_TARGET_SCORE_SMALL=1 -Ibuild/host -Ibuild/target-base-machine -Isrc -Ibuild tests/dance_hall_test.c src/swing.c src/panel.c src/showbill.c src/display.c src/art_bank.c src/art2.c src/bank.c src/rodeo.c src/bob_identity.c -lm -o $@
 
 build/host/editor-test: tests/editor_test.c src/editor.inc src/editor_gen.h src/swing.h src/panel.h
 	mkdir -p build/host
 	$(CC) -std=c11 -Wall -Wextra -Werror -Wno-unused-function -Isrc tests/editor_test.c -o $@
 
-test: verify build/host/dance-hall-test build/host/editor-test build/host/master-show-test build/host/flash-id-test build/host/animation-bank-test
+test: verify build/host/art2-test build/host/dance-hall-test build/host/editor-test build/host/master-show-test build/host/flash-id-test build/host/animation-bank-test
 	build/host/dance-hall-test
 	mkdir -p build/host
 	$(CC) -std=c11 -Wall -Wextra -Werror -Wno-unused-function -O2 tests/loader_test.c -o build/host/loader-test
@@ -32,12 +32,14 @@ test: verify build/host/dance-hall-test build/host/editor-test build/host/master
 	build/host/editor-test
 	build/host/master-show-test
 	build/host/flash-id-test
-	build/host/animation-bank-test "$(ART)" build/host/r37-show.ppm
+	build/host/animation-bank-test "$(ART)" build/host/r39-show.ppm "$(VOICE)"
+	mkdir -p build/host/r39-native
+	build/host/art2-test "$(VOICE)" "$(ART)" build/host/r39-native
 
 # Exercise the real host adapter with the same 40 Hz MASTER polling as hardware.
 build/host/master-show-test: tests/master_show_test.c $(wildcard src/*.[ch]) build/classic_bank.h build/host/showbill_calls.h
 	mkdir -p build/host
-	$(CC) -std=c11 -O2 -ffp-contract=off -Wall -Wextra -Werror -Wno-unused-function -Wno-misleading-indentation -DSW_WITH_CUE=1 -DSW_WITH_ART=1 -DSW_TARGET_SCORE_SMALL=1 -Ibuild/host -Ibuild/target-base-machine -Isrc -Ibuild tests/master_show_test.c src/swing.c src/panel.c src/showbill.c src/display.c src/art_bank.c src/bank.c src/rodeo.c src/bob_identity.c -lm -o $@
+	$(CC) -std=c11 -O2 -ffp-contract=off -Wall -Wextra -Werror -Wno-unused-function -Wno-misleading-indentation -DSW_WITH_CUE=1 -DSW_WITH_ART=1 -DSW_TARGET_SCORE_SMALL=1 -Ibuild/host -Ibuild/target-base-machine -Isrc -Ibuild tests/master_show_test.c src/swing.c src/panel.c src/showbill.c src/display.c src/art_bank.c src/art2.c src/bank.c src/rodeo.c src/bob_identity.c -lm -o $@
 
 
 build/host/showbill_calls.h: build/call-index.json tools/call-figure-assignments.json tools/showbill_calls.py
@@ -50,4 +52,16 @@ build/host/flash-id-test: tests/flash_id_test.c src/fm1_flash_id.h
 
 build/host/animation-bank-test: tests/animation_bank_test.c $(wildcard src/*.[ch]) build/classic_bank.h build/host/showbill_calls.h
 	mkdir -p build/host
-	$(CC) -std=c11 -O2 -ffp-contract=off -Wall -Wextra -Werror -Wno-unused-function -Wno-misleading-indentation -DSW_WITH_CUE=1 -DSW_WITH_ART=1 -DSW_TARGET_SCORE_SMALL=1 -Ibuild/host -Ibuild/target-base-machine -Isrc -Ibuild tests/animation_bank_test.c src/swing.c src/panel.c src/showbill.c src/display.c src/art_bank.c src/bank.c src/rodeo.c src/bob_identity.c -lm -o $@
+	$(CC) -std=c11 -O2 -ffp-contract=off -Wall -Wextra -Werror -Wno-unused-function -Wno-misleading-indentation -DSW_WITH_CUE=1 -DSW_WITH_ART=1 -DSW_TARGET_SCORE_SMALL=1 -Ibuild/host -Ibuild/target-base-machine -Isrc -Ibuild tests/animation_bank_test.c src/swing.c src/panel.c src/showbill.c src/display.c src/art_bank.c src/art2.c src/bank.c src/rodeo.c src/bob_identity.c -lm -o $@
+
+# Registered art package and real renderer regression.
+build/host/art2-test: tests/art2_test.c $(wildcard src/*.[ch])
+	mkdir -p build/host
+	$(CC) -std=c11 -O2 -ffp-contract=off -Wall -Wextra -Werror -Wno-unused-function -Wno-misleading-indentation -DSW_WITH_CUE=1 -DSW_WITH_ART=1 -DSW_TARGET_SCORE_SMALL=1 -Ibuild/host -Isrc -Ibuild tests/art2_test.c src/swing.c src/panel.c src/showbill.c src/display.c src/art_bank.c src/art2.c src/bank.c src/rodeo.c src/bob_identity.c -lm -o $@
+
+.PHONY: all sanitize
+all: test
+sanitize:
+	$(CC) -std=c11 -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer -ffp-contract=off -DSW_WITH_CUE=1 -DSW_WITH_ART=1 -DSW_TARGET_SCORE_SMALL=1 -Ibuild/host -Isrc -Ibuild tests/art2_test.c src/swing.c src/panel.c src/showbill.c src/display.c src/art_bank.c src/art2.c src/bank.c src/rodeo.c src/bob_identity.c -lm -o build/host/art2-sanitized
+	mkdir -p build/host/r39-sanitized
+	build/host/art2-sanitized "$(VOICE)" "$(ART)" build/host/r39-sanitized

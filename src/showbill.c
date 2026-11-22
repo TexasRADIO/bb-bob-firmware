@@ -5,6 +5,7 @@
  * note for every note the band really plays, and the players cut out as people.
  * Display-only: everything is read from the engine's public state; nothing is written to it. */
 #include "showbill.h"
+#include "art2.h"
 #include "art_bank.h"
 #include "rodeo.h"
 #ifdef SW_SHOWBILL_LINKED_ART
@@ -170,8 +171,11 @@ static uint32_t lead_from_notes(const sw_showbill *s) {
  return best;
 }
 void sw_showbill_tick(sw_showbill *s,const sw_engine *e,uint32_t elapsed) {
+ if(e->playing&&s->on_screen&&sw_art2_ready()){if(!s->entry_seen){s->entry_seen=1;s->entry_ms=1600;}else if(s->entry_ms)s->entry_ms=(uint16_t)(elapsed>=s->entry_ms?0:s->entry_ms-elapsed);}
  if(elapsed>1000)elapsed=1000;
- s->ms+=elapsed;if(s->idle_ms<0x7fffffffu)s->idle_ms+=elapsed;
+ s->ms+=elapsed;
+ if(s->on_screen&&e->playing){uint32_t active=(e->bar/4u)&1u;if(active&&!s->crew_active)s->crew_start_ms=s->ms;s->crew_active=(uint8_t)active;}
+ if(s->idle_ms<0x7fffffffu)s->idle_ms+=elapsed;
  for(uint32_t i=0;i<SB_NOTES;i++)if(s->notes[i].live) {uint32_t a=s->notes[i].age+elapsed;if(a>=1300)s->notes[i].live=0;else s->notes[i].age=(uint16_t)a;}
  /* note-ons from the voices: a voice whose age is within the frames rendered since the last tick */
  uint32_t frames=e->rendered_frames-s->last_frames;s->last_frames=e->rendered_frames;
@@ -481,6 +485,39 @@ static uint16_t tint_colour(uint16_t v,uint32_t k) {
  return (uint16_t)((R<<11)|(G<<5)|B);
 }
 static void tint_rect(int x,int y,int w,int h,uint16_t ink,void *ctx) {sb_tint *t=ctx;t->r(x,y,w,h,tint_colour(ink,t->k),t->c);}
+/* R39 registered art layers: no framebuffer, audio work or allocations. */
+static uint32_t art2_dance_pose(const sw_engine *e){
+ static const uint8_t qqss[6]={0,1,2,2,3,3};uint32_t beats=e->song.beats?e->song.beats:4u,t=e->tick?e->tick-1:0,beat=e->bar*beats+t/2;
+ return e->hiphop>=.5f?(beat&3u):qqss[beat%6u];
+}
+static void art2_crew(const sw_showbill *s,sw_rectangle r,void *c,int close){
+ uint32_t age=s->ms-s->crew_start_ms;
+ if(close){box(r,c,0,0,240,240,MINT);int y=age<600?240-(int)age*174/600:66;
+  sw_art2_blit(40+(age/350)%3,r,c,-10,y,2);int x=age<900?240-(int)age*106/900:134;
+  sw_art2_blit(50+(age/400)%3,r,c,x,54,2);return;}
+ if(age<500)return;uint32_t a=age-500;int y=a<600?240-(int)a*88/600:152;
+ sw_art2_blit(40+(age/350)%3,r,c,-10,y,1);
+ if(age>1100){a=age-1100;int x=a<600?240-(int)a*56/600:184;sw_art2_blit(50+(age/400)%3,r,c,x,150,1);}
+}
+static int art2_picture(const sw_showbill *s,const sw_engine *e,sw_rectangle r,void *c){
+ if(!ART||!sw_art2_ready())return 0;uint32_t age=s->ms-s->shot_ms;
+ if(s->entry_ms){uint32_t frame=(1600u-s->entry_ms)/400u;if(frame>3)frame=3;
+  sw_art2_blit(3,r,c,0,0,2);stand(r,c,STAGE_(SB_LEON,s->pose[SB_LEON]%3),120,136);sw_art2_blit(60+frame,r,c,0,0,1);return 1;}
+ if(s->shot==1){sw_art2_blit(10+(age/450u)%4u,r,c,0,0,1);return 1;}
+ if(s->shot==2&&s->who==SB_LEON){sw_art2_blit(20+(e->rendered_frames/(SW_RATE/6u))%4u,r,c,0,0,1);return 1;}
+ if(s->shot==2&&s->who)return 0;
+ if(e->bar%8u==4u&&s->ms-s->crew_start_ms<1800u){art2_crew(s,r,c,1);return 1;}
+ const sw_bar *bar=&e->song.bars[e->bar<e->song.count?e->bar:e->song.count-1];int late=bar->section==SW_ENDING;
+ sw_art2_blit(late?4:e->modern>=.5f?2:1,r,c,0,0,2);
+ uint32_t mid=centre_of(s),side=(mid==SB_ELDON||mid==SB_JUNIOR||mid==SB_JIMMY)?SB_AL:GUITAR_ROTA[s->guitar_turn%3u];
+ uint32_t figures[3]={mid,side,mid==SB_TINY?SB_HERB:SB_TINY};
+ for(uint32_t i=0;i<3;i++){uint32_t who=figures[i];int x=40+(int)i*80;if(on_band(e,who))stand(r,c,STAGE_(who,s->pose[who]%3),x,132);else{box(r,c,x-8,116,16,4,GOLD);box(r,c,x-7,120,3,12,INK);box(r,c,x+4,120,3,12,INK);}}
+ uint32_t frame=art2_dance_pose(e);int drift=(int)((e->rendered_frames/(SW_RATE/8u))%12u)-6;
+ sw_art2_blit(30+frame,r,c,64+drift,144,1);if(!late)sw_art2_blit(30+(frame+2)%4,r,c,139-drift,142,1);
+ if((e->bar/4u)&1u)art2_crew(s,r,c,0);now_machines(e,r,c);if(late)applause(r,c,180,16,1);
+ box(r,c,0,0,240,16,PLUM);title_in(r,c,e,120,4,228,CREAM);return 1;
+}
+
 static void showbill_draw_plain(const sw_showbill *s,const sw_engine *e,sw_rectangle r,void *c);
 void sw_showbill_draw(const sw_showbill *s,const sw_engine *e,sw_rectangle r,void *c) {
  uint32_t k=(uint32_t)(e->modern*64.f+.5f);
@@ -492,7 +529,7 @@ static void showbill_draw_plain(const sw_showbill *s,const sw_engine *e,sw_recta
  if(mode==SB_DORMANT) {
   if(s->curtain_ms) { /* the curtain closes on the set, then the showbill returns */
    int w=(int)(600u-s->curtain_ms)*120/600;
-   if(BG_(0))blit(r,c,0,0,BG_(0),1); else plain_set(r,c,PINK,MINT);
+   if(sw_art2_ready())sw_art2_blit(4,r,c,0,0,2);else if(BG_(0))blit(r,c,0,0,BG_(0),1); else plain_set(r,c,PINK,MINT);
    for(int x=0;x<w;x+=10) {box(r,c,x,0,8,240,RUST);box(r,c,x+8,0,2,240,PLUM);box(r,c,239-x-8,0,8,240,RUST);box(r,c,239-x-10,0,2,240,PLUM);}
    box(r,c,0,0,240,14,GOLD);return;
   }
@@ -506,7 +543,8 @@ static void showbill_draw_plain(const sw_showbill *s,const sw_engine *e,sw_recta
  }
  /* reached only when the panel has handed the screen to the show (idle, or soon after a cue) */
  uint32_t tv=tv_style(e),set=set_for(s,e);
- if(s->shot==2&&s->who&&!tv) close_up(s,e,r,c);
+ if(art2_picture(s,e,r,c)) {}
+ else if(s->shot==2&&s->who&&!tv) close_up(s,e,r,c);
  else if(s->shot==1) reaction(s,e,r,c);
  else {
   if(set==2)road(s,e,r,c); else if(set==1)radio(s,e,r,c); else ballroom(s,e,r,c);

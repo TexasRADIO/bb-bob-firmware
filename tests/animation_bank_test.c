@@ -23,7 +23,7 @@ static void step(void) {
  float audio[1103*2];sw_host_render(audio,(half_frame++&1u)?1103:1102);sw_host_visual_advance(25);
 }
 int main(int argc,char **argv) {
- assert(argc==3);FILE *f=fopen(argv[1],"rb");assert(f);assert(fread(bank,1,sizeof bank,f)==sizeof bank);assert(fgetc(f)==EOF);fclose(f);
+ assert(argc==3||argc==4);if(argc==4){static uint8_t show[163840];FILE *vf=fopen(argv[3],"rb");assert(vf);assert(fread(show,1,sizeof show,vf)==sizeof show);fclose(vf);assert(sw_host_show_bank(show,sizeof show));}FILE *f=fopen(argv[1],"rb");assert(f);assert(fread(bank,1,sizeof bank,f)==sizeof bank);assert(fgetc(f)==EOF);fclose(f);
  assert(sw_host_art_bank(bank,sizeof bank));
  sw_host_reset(301026);sw_host_panel_enable(1);button(SWP_HOME_BUTTON);button(SWP_PLAY);
  for(unsigned i=0;i<360;i++)step();

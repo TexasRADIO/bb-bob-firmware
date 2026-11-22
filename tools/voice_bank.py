@@ -55,11 +55,14 @@ def build(root=ROOT):
     for index, entry in enumerate(entries):
         struct.pack_into('<IIII', header, 32 + index * 16,
                          entry['id'], entry['offset'], entry['bytes'], entry['crc32'])
-    image = bytes(header + payload + b'\xff' * (SLOT - HEADER - len(payload)))
+    art_path = root / 'assets/art2/art2.bin'
+    art = art_path.read_bytes() if art_path.exists() else b''
+    if len(art) > SLOT - HEADER - len(payload):raise ValueError('Art exceeds show/voice slot')
+    image = bytes(header + payload + art + b'\xff' * (SLOT - HEADER - len(payload) - len(art)))
     report = {'schema': 'bb-bob-voice-bank/v1', 'format': 'BBVB v1; exact existing period-instrument bytes',
               'flash_offset': 0xB4000, 'slot_bytes': SLOT, 'header_bytes': HEADER,
-              'pcm_bytes': len(payload), 'used_bytes': HEADER + len(payload),
-              'free_bytes': SLOT - HEADER - len(payload),
+              'pcm_bytes': len(payload), 'used_bytes': HEADER + len(payload) + len(art), 'art_bytes': len(art),
+              'free_bytes': SLOT - HEADER - len(payload) - len(art),
               'header_crc32': zlib.crc32(header), 'payload_crc32': zlib.crc32(payload),
               'bank_sha256': hashlib.sha256(image).hexdigest(), 'entries': entries,
               'quantization_changed': False, 'device_contacted': False, 'installed': False}

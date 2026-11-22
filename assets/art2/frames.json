@@ -1,0 +1,240 @@
+{
+  "revision": "R39-ART-CANDIDATE",
+  "clock_omitted": true,
+  "frames": [
+    {
+      "id": 1,
+      "group": "hall",
+      "w": 240,
+      "h": 240,
+      "base": 0,
+      "file": "frames/001.png",
+      "sha256": "c9bbcb9d251f94221b766847f7f96281f121a6c04f3246bb898cc7a0ebb1a3b8"
+    },
+    {
+      "id": 2,
+      "group": "studio",
+      "w": 240,
+      "h": 240,
+      "base": 0,
+      "file": "frames/002.png",
+      "sha256": "1fcbc915f3cb418b7b9709634f700b29ced893eab82d533084251c7368ba3ce6"
+    },
+    {
+      "id": 3,
+      "group": "arrival",
+      "w": 240,
+      "h": 240,
+      "base": 0,
+      "file": "frames/003.png",
+      "sha256": "2df0f7a681637b8d6101b9d302766f0e1915bbffe2d50bec3d15898a1ed50838"
+    },
+    {
+      "id": 4,
+      "group": "ballroom",
+      "w": 240,
+      "h": 240,
+      "base": 0,
+      "file": "frames/004.png",
+      "sha256": "9076388eb8fa0c87ba11a8eb9c080ad4b4a3aab4d3df2335477af25fc9459fe7"
+    },
+    {
+      "id": 10,
+      "group": "bob",
+      "w": 240,
+      "h": 240,
+      "base": 0,
+      "file": "frames/010.png",
+      "sha256": "b1685229054a185a2d0884feeb4a4bde52cac66e7d5498a0955d6553e7141d1e"
+    },
+    {
+      "id": 11,
+      "group": "bob",
+      "w": 240,
+      "h": 240,
+      "base": 10,
+      "file": "frames/011.png",
+      "sha256": "0d4237a36465be32cadce98b93c13d83beaa3a2086adadbcfa4a247d941dfbc1"
+    },
+    {
+      "id": 12,
+      "group": "bob",
+      "w": 240,
+      "h": 240,
+      "base": 10,
+      "file": "frames/012.png",
+      "sha256": "52bab9ee51f2e5556a04407a4dd82fe8ac0b9d222803e326b46f2ca3b1125dd7"
+    },
+    {
+      "id": 13,
+      "group": "bob",
+      "w": 240,
+      "h": 240,
+      "base": 10,
+      "file": "frames/013.png",
+      "sha256": "52bab9ee51f2e5556a04407a4dd82fe8ac0b9d222803e326b46f2ca3b1125dd7"
+    },
+    {
+      "id": 20,
+      "group": "leon",
+      "w": 240,
+      "h": 240,
+      "base": 0,
+      "file": "frames/020.png",
+      "sha256": "9dad68dce94454a5542be65b17ebb9b7100aea4529b0111bc8a05d99ed2d9f6c"
+    },
+    {
+      "id": 21,
+      "group": "leon",
+      "w": 240,
+      "h": 240,
+      "base": 20,
+      "file": "frames/021.png",
+      "sha256": "60b7554ba729964a99bb54cb008704cdfc0678c0f81c0a33e8db8c72d47d8f0f"
+    },
+    {
+      "id": 22,
+      "group": "leon",
+      "w": 240,
+      "h": 240,
+      "base": 20,
+      "file": "frames/022.png",
+      "sha256": "ea3d6afb9e14c4f9cc325b60689927ccfad5256c8cf1cca84093ca89b59e9f2b"
+    },
+    {
+      "id": 23,
+      "group": "leon",
+      "w": 240,
+      "h": 240,
+      "base": 20,
+      "file": "frames/023.png",
+      "sha256": "fa014ffaf0546ae15f8f5b932336f46b4bae0c48523c7d35423736a0676be5a5"
+    },
+    {
+      "id": 30,
+      "group": "dancers",
+      "w": 72,
+      "h": 96,
+      "base": 0,
+      "file": "frames/030.png",
+      "sha256": "7132de1293f9ce7c2bbddcc3cc8ce6d631eeebce7becdd769ef801af41e2d97e"
+    },
+    {
+      "id": 31,
+      "group": "dancers",
+      "w": 72,
+      "h": 96,
+      "base": 0,
+      "file": "frames/031.png",
+      "sha256": "8b24cfa6d3ec9addcd8f76a4bc986b3b532f126c61eefa73c6665fc708b13363"
+    },
+    {
+      "id": 32,
+      "group": "dancers",
+      "w": 72,
+      "h": 96,
+      "base": 0,
+      "file": "frames/032.png",
+      "sha256": "27dda8e93a312fee07cb70372f2f3c662734386f15cb91064ff9b1e2204b48ac"
+    },
+    {
+      "id": 33,
+      "group": "dancers",
+      "w": 72,
+      "h": 96,
+      "base": 0,
+      "file": "frames/033.png",
+      "sha256": "859cb2b4a18f4022218f82c4b92ba1d189b33306f9c9141c23a3b6b936d567c7"
+    },
+    {
+      "id": 40,
+      "group": "camera",
+      "w": 80,
+      "h": 88,
+      "base": 0,
+      "file": "frames/040.png",
+      "sha256": "27df70d64a7cdb6f9b3f00992115a7f7d8b20404545ec1dd648bee438c09e621"
+    },
+    {
+      "id": 41,
+      "group": "camera",
+      "w": 80,
+      "h": 88,
+      "base": 0,
+      "file": "frames/041.png",
+      "sha256": "a44cb2d89013dba23d037d137379d977e896236e27db06f2677604ec94a66208"
+    },
+    {
+      "id": 42,
+      "group": "camera",
+      "w": 80,
+      "h": 88,
+      "base": 0,
+      "file": "frames/042.png",
+      "sha256": "a44cb2d89013dba23d037d137379d977e896236e27db06f2677604ec94a66208"
+    },
+    {
+      "id": 50,
+      "group": "manager",
+      "w": 60,
+      "h": 90,
+      "base": 0,
+      "file": "frames/050.png",
+      "sha256": "a0adfc89b7fcd2968fae70dcec15dafa789a77f516c6009ca2aabb2c9640ad2c"
+    },
+    {
+      "id": 51,
+      "group": "manager",
+      "w": 60,
+      "h": 90,
+      "base": 0,
+      "file": "frames/051.png",
+      "sha256": "d9d0eb68cb1a48ceec2229132679a827569d91f53b1fe0bd23cb3cb7db95320c"
+    },
+    {
+      "id": 52,
+      "group": "manager",
+      "w": 60,
+      "h": 90,
+      "base": 0,
+      "file": "frames/052.png",
+      "sha256": "b2f7ffbfd3595982dc72cec7d59ba9971234a71c498f532ea2d6cd168a689609"
+    },
+    {
+      "id": 60,
+      "group": "doors",
+      "w": 240,
+      "h": 240,
+      "base": 0,
+      "file": "frames/060.png",
+      "sha256": "2a1fae29d9c4f12ff64b08c1112b1083126e51777cf0a2dd392c24afb02ce4e8"
+    },
+    {
+      "id": 61,
+      "group": "doors",
+      "w": 240,
+      "h": 240,
+      "base": 0,
+      "file": "frames/061.png",
+      "sha256": "628bae8293cf2fb59bfe6f24adc21cc2e0fd2f5ca7fb4a994bc09bb69fe90bba"
+    },
+    {
+      "id": 62,
+      "group": "doors",
+      "w": 240,
+      "h": 240,
+      "base": 0,
+      "file": "frames/062.png",
+      "sha256": "44b79ea56ea5bbe526df42549ab1cd88397bb3d93735bccddefecc077255e62c"
+    },
+    {
+      "id": 63,
+      "group": "doors",
+      "w": 240,
+      "h": 240,
+      "base": 0,
+      "file": "frames/063.png",
+      "sha256": "85033f60170ebdf3e4c3c9502638d7c8e7d3854e8740f7e87d9e7e2742430f45"
+    }
+  ]
+}

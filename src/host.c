@@ -3,6 +3,7 @@
 #include "display.h"
 #include "showbill.h"
 #include "art_bank.h"
+#include "art2.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -50,6 +51,7 @@ static void host_showbill_init(void) {
  sw_showbill_set_art(0);
  #endif
 }
+int sw_host_show_bank(const uint8_t *bytes,uint32_t length) {return sw_art2_open(bytes,length,0);}
 /* Immutable storage belongs to the caller until it detaches/replaces it. */
 int sw_host_art_bank(const uint8_t *bytes,uint32_t length) {
  sw_showbill_set_art(0);art_bank_attempted=1;

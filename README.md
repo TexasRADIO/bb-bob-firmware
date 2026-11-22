@@ -1,4 +1,8 @@
-# Big Beat Studio BB-BOB R37
+# BB-BOB R39 native art candidate
+
+Compiled development candidate; public release remains R37. Read [the build and verification notes](docs/R39-ART-CANDIDATE.md). New grandfather-clock artwork is omitted per Joe’s review.
+
+# Public R37 baseline notes
 
 BB-BOB is a Western swing bandstand for the M-VAVE FM-1. Choose one of50 tunes, generate an original, cue the band and bring in acid bass and drum-machine beats with Then / Now.
 

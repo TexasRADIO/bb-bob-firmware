@@ -124,14 +124,16 @@
       "sha256": "bd4149b97520d1dcc271f730c5a046b0dbf97909e48e968e0ba18304ffc37841"
     },
     {
-      "source": "firmware/loader/ldr_core.c; BB-BOB fixed-bank extension",
+      "source": "firmware/loader/ldr_core.c; BB-BOB fixed-bank extension; supplied R38 show/voice window patch 9febadc",
       "destination": "loader/ldr_core.c",
-      "sha256": "63d7849699703d0ed21a6594f3aeff03ae17e0ce2e02f735886968ea96e6e493"
+      "sha256": "c3bd79fe7f62d765900333f3caec0666e51bcee7f5e01742114ed6b45fe06175",
+      "r37_sha256": "63d7849699703d0ed21a6594f3aeff03ae17e0ce2e02f735886968ea96e6e493"
     },
     {
-      "source": "firmware/loader/loader.c; BB-BOB fixed-bank range guard",
+      "source": "firmware/loader/loader.c; BB-BOB fixed-bank range guard; supplied R38 show/voice window patch 9febadc",
       "destination": "loader/loader.c",
-      "sha256": "65f2d059ede65599921714630304d8a37e7e728cf50bc50afe8ab8aca9c5de13"
+      "sha256": "bf53476ec6aeeb48da502041409b9dc95bc73b32e29f0101ba26f36aeabbc0cd",
+      "r37_sha256": "65f2d059ede65599921714630304d8a37e7e728cf50bc50afe8ab8aca9c5de13"
     },
     {
       "source": "firmware/loader/loader.ld",

@@ -29,6 +29,7 @@
 #include "bb_base.h"
 #include "showbill.h"
 #include "art_bank.h"
+#include "art2.h"
 static sw_engine band;
 static sw_panel panel;
 static sw_showbill showbill;
@@ -103,7 +104,7 @@ static void peak_record(bb_peak_record *r,uint32_t half,uint32_t flags,uint32_t 
    latched through commit/abort, so no draw can use an erased or partial bank.
    An outstanding LCD DMA reads only framebuffer RAM; drain it before writing. */
 static void bb_bank_quiesce(void){
- sw_showbill_set_art(0);
+ sw_showbill_set_art(0);sw_art2_open(0,0,0);
  #ifdef SW_DIAGNOSTICS
  diagnostic_full_art=0;
  #endif
@@ -410,6 +411,7 @@ void fm1_cstart(void) {
  #ifdef SW_WITH_VOICE_BANK
  /* R38: validate the show/voice slot in place; the period boot below copies from it. */
  sw_voice_bank_boot(fm1_xip_ptr(SW_VB_FLASH_OFFSET),SW_VB_SLOT_BYTES,fm1_wdt_feed);
+ if(sw_voice_bank_status()==SW_VB_READY)sw_art2_open(fm1_xip_ptr(SW_VB_FLASH_OFFSET),SW_VB_SLOT_BYTES,fm1_wdt_feed);
  #endif
  sw_period_timbres_boot(fm1_wdt_feed);
  sw_call_tables_boot(fm1_wdt_feed);
@@ -421,7 +423,7 @@ void fm1_cstart(void) {
  sw_init(&band,301026u);sw_panel_init(&panel);sw_showbill_init(&showbill);sw_showbill_set_art(0);band.master=band.master_target=0;
  bob_editor_init();
  /* Boot foreground only, after SAFE decision and before audio/scan start. */
- if(sw_art_bank_open(&packed_art,art_mirror_load(),SW_ART_BANK_BYTES,fm1_wdt_feed)){sw_showbill_set_art(&packed_art.art);boot_art_ready=1;
+ if(sw_art_bank_open(&packed_art,art_mirror_load(),SW_ART_BANK_BYTES,fm1_wdt_feed)){sw_showbill_set_art(&packed_art.art);boot_art_ready=sw_art2_ready();
   #ifdef SW_DIAGNOSTICS
   diagnostic_full_art=&packed_art.art;
   #endif

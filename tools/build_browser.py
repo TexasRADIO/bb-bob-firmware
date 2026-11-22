@@ -10,11 +10,11 @@ import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCES = [
-    'swing', 'rodeo', 'display', 'panel', 'showbill', 'art_bank', 'bank',
+    'swing', 'rodeo', 'display', 'panel', 'showbill', 'art_bank', 'art2', 'bank',
     'sample_player', 'timbre_bank', 'bob_identity', 'host',
 ]
 EXPORTS = [
-    'sw_host_reset', 'sw_host_art_bank', 'sw_host_calls_bank',
+    'sw_host_reset', 'sw_host_art_bank', 'sw_host_show_bank', 'sw_host_calls_bank',
     'sw_host_panel_enable', 'sw_host_panel_control', 'sw_host_command',
     'sw_host_render', 'sw_host_state', 'sw_host_screen',
     'sw_host_visual_advance', 'sw_host_bob_screen',
@@ -29,7 +29,7 @@ def main():
     native = ROOT / 'build/browser'
     native.mkdir(parents=True, exist_ok=True)
     subprocess.run([
-        'python3', 'tools/showbill_calls.py', 'web/call-index.json',
+        'python3', 'tools/showbill_calls.py', 'build/call-index.json',
         'tools/call-figure-assignments.json', str(native / 'showbill_calls.h'),
     ], cwd=ROOT, check=True)
     command = [args.emcc, '-std=c99', '-O2', '-ffp-contract=off',

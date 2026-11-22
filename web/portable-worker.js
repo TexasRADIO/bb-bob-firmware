@@ -2,9 +2,10 @@ import createBand from './native/bbswing.js';
 import {ConcertQueue} from './concert.js';
 let band,port,pcm,concert,played=0,visualTime=performance.now();
 const history=[];
-const externalCallBank={"file": "./calls.bank", "bytes": 7793413, "sha256": "b71e9eb5badb2edadb2e603b70e1e1debf8737b345821fe7047ea79d5d332eb0"};
+const externalCallBank=null; // R39 candidate matches the approved embedded Option D calls.
 const externalArtBank={"file": "./art.bank", "bytes": 81920, "sha256": "05a66dee28cdc3d4ba4e5696236ee069b4473695803dd0d775e0224bb7c09403"};
 const externalTimbreBank={"file": "./timbres.bank", "bytes": 81920, "sha256": "37cef61ad3d458bfdcfddced93dea3bb41bc530dde6d49067fd35cea8320e4de"};
+const externalShowBank={"file": "./voice.bank", "bytes": 163840, "sha256": "a268d8a87e27985c192ea9a4b77e6a56ec8a9634d8b47bb76e391a8daa6733a9"};
 const ready=createBand().then(async module=>{band=module;
  if(externalTimbreBank){
   let ptr=0;
@@ -39,6 +40,13 @@ const ready=createBand().then(async module=>{band=module;
    pointer=0; // immutable storage stays alive for this worker's lifetime
   }catch(error){band._sw_host_art_bank(0,0);console.warn('Using no-bank Showbill:',error.message);}
   finally{if(pointer)band._free(pointer);}
+ }
+ {
+  const response=await fetch(new URL(externalShowBank.file,import.meta.url));if(!response.ok)throw Error('Show bank unavailable');
+  const bytes=new Uint8Array(await response.arrayBuffer());const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),x=>x.toString(16).padStart(2,'0')).join('');
+  if(bytes.length!==externalShowBank.bytes||digest!==externalShowBank.sha256)throw Error('Show bank mismatch');
+  const ptr=band._malloc(bytes.length);if(!ptr)throw Error('Show bank allocation failed');band.HEAPU8.set(bytes,ptr);
+  if(!band._sw_host_show_bank(ptr,bytes.length)){band._free(ptr);throw Error('Show bank rejected');}
  }
  band._sw_host_reset(301026);band._sw_host_command(35,1);band._sw_host_panel_enable(1);pcm=band._malloc(4096*2*4);
  const catalog=await fetch(new URL('./classics-index.json',import.meta.url),{cache:'no-store'}).then(r=>r.ok?r.json():{}).catch(()=>({}));
