@@ -29,6 +29,8 @@ python3 tools/identity.py
 python3 tools/voice_bank.py --output build/r39-final
 JIELI_TOOLCHAIN=/path/to/jieli-linux-toolchains-20260730.1 python3 tools/build_target.py --base-machine --output-dir build/r39-final --frozen-cue-sha256 9eb481b61772b5f6e8397af6d8ea58bcf85b9ad36e697bfc0f2da31ff8101f9d
 AC79_SDK=/path/to/ac79-sdk python3 tools/package_full_install_r117.py --target build/r39-final --output release/BB-BOB-r39-app-base-final.fwsc
+cp build/r39-final/voice.bank release/voice.bank
+cp build/r39-final/loader.bin release/BB-BOB-r39-loader.bin
 make package
 make all test
 make sanitize
