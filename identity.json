@@ -1,11 +1,11 @@
 {
   "schema": "bb-bob-identity/v1",
   "display_name": "BB-BOB",
-  "revision": 40,
-  "version": "R40",
-  "display_version": "BB-BOB R40",
-  "product_id": "FM-1_92361040",
+  "revision": 41,
+  "version": "R41",
+  "display_version": "BB-BOB R41",
+  "product_id": "FM-1_92361041",
   "family_id": "92361",
   "reservation_status": "Unique BB-BOB package identity",
-  "package_name": "BB-BOB-r40-art-candidate.fwsc"
+  "package_name": "BB-BOB-r41-stage-candidate.fwsc"
 }

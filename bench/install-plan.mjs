@@ -12,7 +12,7 @@ const factoryStart = 0xff000;
 // either header is occupied. On stock V16 this overlaps sequence storage.
 const bootCleanupHeaders = [[0xe0000, 0xe0004], [0xe4f00, 0xe4f08]];
 const bootCleanupRange = [0xe0000, 0xe5000];
-const locked = ["580d898daf01db08e7b352eb66bf92e55d40710139be99917658db4d3ec57a96", "37cef61ad3d458bfdcfddced93dea3bb41bc530dde6d49067fd35cea8320e4de", "7faccb9dc07358cc1fbdf3e0add3616af4402b30cdd51e05be35749dce0729a7", "05a66dee28cdc3d4ba4e5696236ee069b4473695803dd0d775e0224bb7c09403"];
+const locked = ["a31ccba851cef354111a927088da79048698c05afc3caf23cc1f9e244afa6483", "37cef61ad3d458bfdcfddced93dea3bb41bc530dde6d49067fd35cea8320e4de", "7faccb9dc07358cc1fbdf3e0add3616af4402b30cdd51e05be35749dce0729a7", "05a66dee28cdc3d4ba4e5696236ee069b4473695803dd0d775e0224bb7c09403"];
 const equal = (a, b) => a.length === b.length && a.every((byte, i) => byte === b[i]);
 
 function requireCondition(condition, message) {
@@ -79,7 +79,7 @@ export async function planInstall(snapshot, app, banks, { allowStartupCleanup = 
   "BB-BOB's firmware or bank hash does not match the release.");
   const pkg = parsePackage(app);
   const image = packageFlash(pkg);
-  requireCondition(pkg.identity === "FM-1_92361040" && image.length === FLASH_SIZE,
+  requireCondition(pkg.identity === "FM-1_92361041" && image.length === FLASH_SIZE,
     "BB-BOB's application does not fit the release flash window.");
   // The complete release carries empty space between its app and banks.
   // Preserve the owner's data there rather than copying those filler bytes.

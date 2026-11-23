@@ -190,6 +190,9 @@ void sw_showbill_tick(sw_showbill *s,const sw_engine *e,uint32_t elapsed) {
   sb_note *n=&s->notes[s->note_next++%SB_NOTES];uint8_t pitch=nearest_pitch(v->target);
   n->player=p;n->pitch=pitch;n->side=pitch&1u;n->age=0;n->live=1;
   hit|=1u<<(p==SW_STEEL?steel_now(s):p==SW_GUITAR?guitar_now(s):p==SW_PIANO?SB_AL:SB_NONE);
+  /* Tiny shares the rhythm chair in the wide shot; its note attacks move his
+   * picking pose as well as the current featured guitarist. */
+  if(p==SW_GUITAR)hit|=1u<<SB_TINY;
  }
  /* the steel chair comps on the beat when its part is resting (fiddle-led tunes give it no notes) */
  uint32_t steel=steel_now(s),beat=(e->tick?e->tick-1u:0u)/2u;
@@ -499,10 +502,44 @@ static void art2_crew(const sw_showbill *s,sw_rectangle r,void *c,int close){
  sw_art2_blit(40+(age/350)%3,r,c,-10,y,1);
  if(age>1100){a=age-1100;int x=a<600?240-(int)a*56/600:184;sw_art2_blit(50+(age/400)%3,r,c,x,150,1);}
 }
+/* Portraits end at the waist/table. Complete the figure on the stage plane,
+ * then scale all its layers together. Q8 edges keep this allocation-free and
+ * avoid per-run division on the FM-1. The entrance also clips to the doorway. */
+typedef struct {sw_rectangle r;void *c;int x,y,q,left,top,right,bottom;} sb_stage_view;
+static void stage_rect(int x,int y,int w,int h,uint16_t ink,void *context){
+ sb_stage_view *v=context;int x0=v->x+((x*v->q)>>8),y0=v->y+((y*v->q)>>8);
+ int x1=v->x+(((x+w)*v->q)>>8),y1=v->y+(((y+h)*v->q)>>8);
+ if(x0<v->left)x0=v->left;if(y0<v->top)y0=v->top;
+ if(x1>v->right)x1=v->right;if(y1>v->bottom)y1=v->bottom;
+ if(x1>x0&&y1>y0)v->r(x0,y0,x1-x0,y1-y0,ink,v->c);
+}
+static void art2_stage_player(const sw_showbill *s,sw_rectangle r,void *c,
+ uint32_t who,int cx,int floor,int q,int entrance){
+ const sb_image *im=STAGE_(who,s->pose[who]%3);if(!im)return;
+ sb_stage_view v={r,c,cx-((72*q)>>9),floor-((88*q)>>8),q,
+  entrance?72:0,entrance?86:0,entrance?168:240,entrance?133:240};
+ int seated=who==SB_LEON||who==SB_HERB||who==SB_NOEL||who==SB_AL;
+ stage_rect(15,86,45,2,DARK,&v); /* feet cast a shadow on the deck */
+ if(seated){
+  stage_rect(24,61,26,4,RUST,&v);stage_rect(25,65,3,20,DARK,&v);stage_rect(46,65,3,20,DARK,&v);
+  stage_rect(28,57,10,22,TAN,&v);stage_rect(38,59,10,23,TAN,&v);
+  stage_rect(24,77,10,8,TAN,&v);stage_rect(42,79,9,6,TAN,&v);
+  stage_rect(21,84,14,3,INK,&v);stage_rect(41,84,14,3,INK,&v);
+  if(who!=SB_AL){stage_rect(7,64,2,21,RUST,&v);stage_rect(61,64,2,21,RUST,&v);}
+ }else{
+  stage_rect(24,57,12,28,TAN,&v);stage_rect(39,57,12,28,TAN,&v);
+  stage_rect(24,62,2,21,RUST,&v);stage_rect(49,62,2,21,RUST,&v);
+  stage_rect(20,84,16,3,INK,&v);stage_rect(39,84,16,3,INK,&v);
+ }
+ blit(stage_rect,&v,0,0,im,1);
+}
 static int art2_picture(const sw_showbill *s,const sw_engine *e,sw_rectangle r,void *c){
  if(!ART||!sw_art2_ready())return 0;uint32_t age=s->ms-s->shot_ms;
  if(s->entry_ms){uint32_t frame=(1600u-s->entry_ms)/400u;if(frame>3)frame=3;
-  sw_art2_blit(3,r,c,0,0,2);stand(r,c,STAGE_(SB_LEON,s->pose[SB_LEON]%3),120,136);sw_art2_blit(60+frame,r,c,0,0,1);return 1;}
+  sw_art2_blit(3,r,c,0,0,2);
+  const uint8_t inside[3]={SB_LEON,SB_ELDON,SB_TINY};
+  for(unsigned i=0;i<3;i++)if(on_band(e,inside[i]))art2_stage_player(s,r,c,inside[i],98+(int)i*24,129,96,1);
+  sw_art2_blit(60+frame,r,c,0,0,1);return 1;}
  if(s->shot==1){sw_art2_blit(10+(age/450u)%4u,r,c,0,0,1);return 1;}
  if(s->shot==2&&s->who==SB_LEON&&!tv_style(e)){sw_art2_blit(20+(e->rendered_frames/(SW_RATE/6u))%4u,r,c,0,0,1);return 1;}
  if(s->shot==2&&s->who&&!tv_style(e))return 0;
@@ -511,7 +548,9 @@ static int art2_picture(const sw_showbill *s,const sw_engine *e,sw_rectangle r,v
  sw_art2_blit(late?4:e->modern>=.5f?2:1,r,c,0,0,2);
  uint32_t mid=centre_of(s),side=(mid==SB_ELDON||mid==SB_JUNIOR||mid==SB_JIMMY)?SB_AL:GUITAR_ROTA[s->guitar_turn%3u];
  uint32_t figures[3]={mid,side,mid==SB_TINY?SB_HERB:SB_TINY};
- for(uint32_t i=0;i<3;i++){uint32_t who=figures[i];int x=40+(int)i*80;if(on_band(e,who))stand(r,c,STAGE_(who,s->pose[who]%3),x,132);else{box(r,c,x-8,116,16,4,GOLD);box(r,c,x-7,120,3,12,INK);box(r,c,x+4,120,3,12,INK);}}
+ for(uint32_t i=0;i<3;i++){uint32_t who=figures[i];int x=48+(int)i*72;
+  if(on_band(e,who))art2_stage_player(s,r,c,who,x,114,192,0);
+  else{box(r,c,x-7,102,14,3,GOLD);box(r,c,x-6,105,2,9,INK);box(r,c,x+4,105,2,9,INK);}}
  uint32_t frame=art2_dance_pose(e);int drift=(int)((e->rendered_frames/(SW_RATE/8u))%12u)-6;
  if(e->hiphop>=.5f)dance_floor(e,r,c);else {sw_art2_blit(30+frame,r,c,64+drift,144,1);if(!late)sw_art2_blit(30+(frame+2)%4,r,c,139-drift,142,1);}
  if((e->bar/4u)&1u)art2_crew(s,r,c,0);now_machines(e,r,c);if(late)applause(r,c,180,16,1);

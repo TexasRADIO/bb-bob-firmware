@@ -1,3 +1,7 @@
+# BB-BOB R41 perspective candidate
+
+Read [the stage correction](docs/R41-STAGE-PERSPECTIVE.md). R40 is preserved. Private review only; hardware timing remains pending.
+
 # BB-BOB R40 clock-correction candidate
 
 Read [the clock/flash/return findings](docs/R40-CLOCK-AND-RETURN.md). Private candidate; no device write. Public R37 and frozen R39 are unchanged.

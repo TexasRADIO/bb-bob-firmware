@@ -4,8 +4,8 @@ import { capture, planInstall, planReturn } from "./install-plan.mjs";
 import { execute, identifyRuntime, probe } from "./session.mjs";
 
 const stock = ["FM-1_015", "FM-1_016"];
-const custom = ["FM-1_92210003", "FM-1_92200105", "FM-1_92200200", "FM-1_92200201", "FM-1_92200202", "FM-1_92200203", "FM-1_92361036", "FM-1_92361037", "FM-1_92361039", "FM-1_92361040"];
-const bob = "FM-1_92361040";
+const custom = ["FM-1_92210003", "FM-1_92200105", "FM-1_92200200", "FM-1_92200201", "FM-1_92200202", "FM-1_92200203", "FM-1_92361036", "FM-1_92361037", "FM-1_92361039", "FM-1_92361040", "FM-1_92361041"];
+const bob = "FM-1_92361041";
 const helpers = {
   "stage-fm1.fwsc": "8661314ea47576ce005a4a7a4f57d088ee59c30041da32f4b9c2e542b68c7456",
   "stage-fm1-listed.fwsc": "2b1c877a944baddbfdd8a2c63567be69867ef7eb2fd9c7acad44a827a46f7abd",
@@ -43,7 +43,7 @@ async function startBrowserHelper(access, identity, readAsset, onStage) {
 
 export async function directInstall({ access, readAsset, persist, onStage, onBackup, onWrite, traceRestart }) {
   const originalIdentity = await identifyRuntime(access);
-  const assets = await Promise.all(["BB-BOB-r40-art-candidate.fwsc", "timbres.bank", "voice.bank", "art.bank"].map(readAsset));
+  const assets = await Promise.all(["BB-BOB-r41-stage-candidate.fwsc", "timbres.bank", "voice.bank", "art.bank"].map(readAsset));
   const helper = await startBrowserHelper(access, originalIdentity, readAsset, onStage);
   let transferring = false;
   try {

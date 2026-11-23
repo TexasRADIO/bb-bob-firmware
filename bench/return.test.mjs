@@ -3,7 +3,7 @@ import {capture,planInstall,planReturn,verifyResult} from './install-plan.mjs';
 import {BOOT_AREA,FLASH_SIZE,crc16,crc32,enc,parsePackage,packageFlash,sha256Hex} from './upstream/formats.js';
 import {FM1} from './upstream/unit.js';
 const data=async p=>new Uint8Array(await fs.readFile(new URL('../release/'+p,import.meta.url)));
-const app=await data('BB-BOB-r40-art-candidate.fwsc'),banks=await Promise.all(['timbres.bank','voice.bank','art.bank'].map(data));
+const app=await data('BB-BOB-r41-stage-candidate.fwsc'),banks=await Promise.all(['timbres.bank','voice.bank','art.bank'].map(data));
 async function before(jedec=FM1.flashId){const bytes=packageFlash(parsePackage(await data('BB-BOB-r37-editor-hub.fwsc'))).slice();
  const header=new Uint8Array(32);new DataView(header.buffer).setUint16(0,crc16(header.subarray(2)),true);bytes.set(enc(header,0xffff));
  const boot=new Uint8Array(16),entry=new Uint8Array(32),v=new DataView(entry.buffer);v.setUint16(2,crc16(boot),true);v.setUint32(4,0xa0,true);v.setUint32(8,16,true);entry.set(new TextEncoder().encode('uboot.boot'),16);v.setUint16(0,crc16(entry.subarray(2)),true);bytes.set(enc(entry,0xffff),0x20);bytes.set(enc(boot,0xffff),0xa0);
@@ -16,4 +16,4 @@ test('return is bound to the exact unit and saved bytes',async()=>{const saved=a
 test('damaged bank and a failed final read cannot pass',async()=>{const saved=await before(),wrong=banks[1].slice();wrong[30000]^=1;await assert.rejects(planInstall(saved,app,[banks[0],wrong,banks[2]]),/hash/);const plan=await planInstall(saved,app,banks),bytes=plan.target.slice();bytes[0xb4567]^=1;await assert.rejects(verifyResult({...saved,bytes,sha256:await sha256Hex(bytes)},plan),/differs/)});
 
 const {helperFor}=await import('./direct-session.mjs');
-test('unchanged helper route admits both candidate identities and rejects unrelated models',()=>{for(const id of ['FM-1_92361039','FM-1_92361040','FM-1_92361037'])assert.equal(helperFor(id),'stage-fm1-listed.fwsc');for(const id of ['FM-1_015','FM-1_016'])assert.equal(helperFor(id),'stage-fm1.fwsc');for(const id of ['FM-2_92361040','SMK-37_92361040','FM-1_999'])assert.throws(()=>helperFor(id));});
+test('unchanged helper route admits both candidate identities and rejects unrelated models',()=>{for(const id of ['FM-1_92361039','FM-1_92361040','FM-1_92361041','FM-1_92361037'])assert.equal(helperFor(id),'stage-fm1-listed.fwsc');for(const id of ['FM-1_015','FM-1_016'])assert.equal(helperFor(id),'stage-fm1.fwsc');for(const id of ['FM-2_92361040','SMK-37_92361040','FM-1_999'])assert.throws(()=>helperFor(id));});

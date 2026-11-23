@@ -2,7 +2,7 @@ import createBand from './native/bbswing.js';
 import {ConcertQueue} from './concert.js';
 let band,port,pcm,concert,played=0,visualTime=performance.now();
 const history=[];
-const externalCallBank=null; // R39 candidate matches the approved embedded Option D calls.
+const externalCallBank=null; // R41 candidate matches the approved embedded Option D calls.
 const externalArtBank={"file": "./art.bank", "bytes": 81920, "sha256": "05a66dee28cdc3d4ba4e5696236ee069b4473695803dd0d775e0224bb7c09403"};
 const externalTimbreBank={"file": "./timbres.bank", "bytes": 81920, "sha256": "37cef61ad3d458bfdcfddced93dea3bb41bc530dde6d49067fd35cea8320e4de"};
 const externalShowBank={"file": "./voice.bank", "bytes": 163840, "sha256": "7faccb9dc07358cc1fbdf3e0add3616af4402b30cdd51e05be35749dce0729a7"};
