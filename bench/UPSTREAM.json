@@ -1,0 +1,15 @@
+{
+  "source": "Existing BB-BOB public installer, M-Flasher/BB1-derived helper; copied unchanged",
+  "files": {
+    "formats.js": "6413984dbb4e577b0d3d39c7f263f74b2cfe43a2e31f75c7acc276dbdb103bae",
+    "unit.js": "00ad8ded2a9fba279d92bbac3218e8cc56caf52e11e52037c95f7bb3bb9d65ff",
+    "LICENSE": "833a22a34ae16b7bbacc0f8c83783c8167a84d58c945307f48ecd8b81f89a530",
+    "protocol.js": "cb1241cc4efe6ac1b9defffd8017f73587fa8c3b73af7470b61861b08b550299",
+    "bb1-ota.mjs": "571c60de5139df3db80392d437eb807070831a4c1b1f4a130eff30f3cd44fcee"
+  },
+  "adaptations": [
+    "install plan: exact R40 pins and the added B4000-DC000 bank",
+    "direct route: R39/R40 helper identities, R40 target and three-bank asset list; original helper hashes and same-unit guards retained",
+    "capture and return remain full-flash and use the original algorithms"
+  ]
+}

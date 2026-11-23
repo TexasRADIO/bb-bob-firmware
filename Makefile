@@ -1,11 +1,11 @@
 .PHONY: package verify test
 
-BASE_PACKAGE ?= release/BB-BOB-r39-app-base-final.fwsc
+BASE_PACKAGE ?= release/BB-BOB-r40-app-base.fwsc
 TIMBRES ?= release/timbres.bank
 ART ?= release/art.bank
 VOICE ?= release/voice.bank
-LOADER ?= release/BB-BOB-r39-loader.bin
-OUTPUT ?= release/BB-BOB-r39-art-candidate-final.fwsc
+LOADER ?= release/BB-BOB-r40-loader.bin
+OUTPUT ?= release/BB-BOB-r40-art-candidate.fwsc
 
 package:
 	PYTHONDONTWRITEBYTECODE=1 python3 tools/embed_banks.py \
@@ -55,7 +55,7 @@ build/host/animation-bank-test: tests/animation_bank_test.c $(wildcard src/*.[ch
 	$(CC) -std=c11 -O2 -ffp-contract=off -Wall -Wextra -Werror -Wno-unused-function -Wno-misleading-indentation -DSW_WITH_CUE=1 -DSW_WITH_ART=1 -DSW_TARGET_SCORE_SMALL=1 -Ibuild/host -Ibuild/target-base-machine -Isrc -Ibuild tests/animation_bank_test.c src/swing.c src/panel.c src/showbill.c src/display.c src/art_bank.c src/art2.c src/bank.c src/rodeo.c src/bob_identity.c -lm -o $@
 
 # Registered art package and real renderer regression.
-build/host/art2-test: tests/art2_test.c $(wildcard src/*.[ch])
+build/host/art2-test: tests/art2_test.c $(wildcard src/*.[ch]) build/host/showbill_calls.h
 	mkdir -p build/host
 	$(CC) -std=c11 -O2 -ffp-contract=off -Wall -Wextra -Werror -Wno-unused-function -Wno-misleading-indentation -DSW_WITH_CUE=1 -DSW_WITH_ART=1 -DSW_TARGET_SCORE_SMALL=1 -Ibuild/host -Isrc -Ibuild tests/art2_test.c src/swing.c src/panel.c src/showbill.c src/display.c src/art_bank.c src/art2.c src/bank.c src/rodeo.c src/bob_identity.c -lm -o $@
 

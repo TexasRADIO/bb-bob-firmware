@@ -1,5 +1,5 @@
 {
-  "revision": "R39-ART-CANDIDATE",
+  "revision": "R40-ART-CANDIDATE",
   "clock_omitted": true,
   "frames": [
     {
@@ -17,8 +17,8 @@
       "w": 240,
       "h": 240,
       "base": 0,
-      "file": "frames/002.png",
-      "sha256": "1fcbc915f3cb418b7b9709634f700b29ced893eab82d533084251c7368ba3ce6"
+      "file": "frames/002-no-clock.png",
+      "sha256": "326e93cc93052f7f91f621863b938e5a963ff437ff97b5f7ece20610abd180ad"
     },
     {
       "id": 3,

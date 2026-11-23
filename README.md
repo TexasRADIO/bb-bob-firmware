@@ -1,3 +1,7 @@
+# BB-BOB R40 clock-correction candidate
+
+Read [the clock/flash/return findings](docs/R40-CLOCK-AND-RETURN.md). Private candidate; no device write. Public R37 and frozen R39 are unchanged.
+
 # BB-BOB R39 native art candidate
 
 Compiled development candidate; public release remains R37. Read [the build and verification notes](docs/R39-ART-CANDIDATE.md). New grandfather-clock artwork is omitted per Joe’s review.

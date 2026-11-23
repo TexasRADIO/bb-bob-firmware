@@ -5,7 +5,7 @@ const history=[];
 const externalCallBank=null; // R39 candidate matches the approved embedded Option D calls.
 const externalArtBank={"file": "./art.bank", "bytes": 81920, "sha256": "05a66dee28cdc3d4ba4e5696236ee069b4473695803dd0d775e0224bb7c09403"};
 const externalTimbreBank={"file": "./timbres.bank", "bytes": 81920, "sha256": "37cef61ad3d458bfdcfddced93dea3bb41bc530dde6d49067fd35cea8320e4de"};
-const externalShowBank={"file": "./voice.bank", "bytes": 163840, "sha256": "a268d8a87e27985c192ea9a4b77e6a56ec8a9634d8b47bb76e391a8daa6733a9"};
+const externalShowBank={"file": "./voice.bank", "bytes": 163840, "sha256": "7faccb9dc07358cc1fbdf3e0add3616af4402b30cdd51e05be35749dce0729a7"};
 const ready=createBand().then(async module=>{band=module;
  if(externalTimbreBank){
   let ptr=0;
