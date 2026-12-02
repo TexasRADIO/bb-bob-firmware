@@ -1,4 +1,11 @@
-# BB-BOB R41 perspective candidate
+# BB-BOB R42 conductor cue candidate
+
+R42 adds editor control of five live band cues while retaining R41's 50-song
+engine, recorded calls, art and banks. See [the R42 qualification record](docs/R42-CONDUCTOR-CANDIDATE.md).
+The full package is `release/BB-BOB-r42-conductor-candidate.fwsc`. It is an
+offline candidate, not a public release or a physically qualified install.
+
+## Previous R41 work
 
 Read [the stage correction](docs/R41-STAGE-PERSPECTIVE.md). R40 is preserved. Private review only; hardware timing remains pending.
 
