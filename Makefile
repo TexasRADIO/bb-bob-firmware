@@ -1,11 +1,12 @@
 .PHONY: package verify test
 
-BASE_PACKAGE ?= release/BB-BOB-r41-app-base.fwsc
+BASE_PACKAGE ?= release/BB-BOB-r42-app-base.fwsc
 TIMBRES ?= release/timbres.bank
 ART ?= release/art.bank
 VOICE ?= release/voice.bank
-LOADER ?= release/BB-BOB-r41-loader.bin
-OUTPUT ?= release/BB-BOB-r41-stage-candidate.fwsc
+LOADER ?= release/BB-BOB-r42-loader.bin
+OUTPUT ?= release/BB-BOB-r42-conductor-candidate.fwsc
+RELEASE_MANIFEST ?= release/R42-CANDIDATE.json
 
 package:
 	PYTHONDONTWRITEBYTECODE=1 python3 tools/embed_banks.py \
@@ -14,7 +15,7 @@ package:
 
 verify:
 	PYTHONDONTWRITEBYTECODE=1 python3 tools/verify_release.py \
-	  --package "$(OUTPUT)" --manifest release/RELEASE.json
+	  --package "$(OUTPUT)" --manifest "$(RELEASE_MANIFEST)"
 
 build/host/dance-hall-test: tests/dance_hall_test.c $(wildcard src/*.[ch]) build/classic_bank.h build/host/showbill_calls.h
 	mkdir -p build/host

@@ -7,6 +7,8 @@ enum { SWP_HOME,SWP_BAND,SWP_TONE,SWP_GROOVE,SWP_BOB,SWP_SONG,SWP_KEEPS,SWP_DIRE
 enum { SWP_STYLE=SWP_GROOVE };
 enum { SWP_OCT_DOWN,SWP_OCT_UP,SWP_FX,SWP_SEL,SWP_ENV,SWP_LFO,SWP_EDIT,SWP_GLO,SWP_HOME_BUTTON,SWP_SAVE,SWP_ARP,SWP_SEQ,SWP_PLAY,SWP_REC };
 enum { SWP_Q_NONE,SWP_Q_SONG,SWP_Q_KEY,SWP_Q_FORM,SWP_Q_END,SWP_Q_THEME,SWP_Q_LEON,SWP_APPLIED=128 };
+/* Editor cues use the same bandstand actions and display feedback as the keys. */
+enum { SWP_CUE_FILL,SWP_CUE_BREAK,SWP_CUE_LEON,SWP_CUE_THEME,SWP_CUE_END,SWP_CUE_COUNT };
 #define SWP_IDLE_MS 8000u
 #define SWP_CUE_MS 2500u
 #define SWP_DOUBLE_MS 400u
@@ -40,6 +42,7 @@ void sw_panel_buttons_poll(sw_engine *e,sw_panel *p,uint32_t pressed,uint32_t re
 void sw_panel_keys_poll(sw_engine *e,sw_panel *p,uint32_t levels,uint32_t pressed,uint32_t previous);
 void sw_panel_encoder(sw_engine *e,sw_panel *p,uint32_t encoder,int32_t steps);
 void sw_panel_key(sw_engine *e,sw_panel *p,uint32_t key,uint32_t down);
+void sw_panel_cue(sw_engine *e,sw_panel *p,uint32_t cue);
 void sw_panel_release(sw_engine *e,sw_panel *p);
 /* Planner work belongs in main context, outside the audio interrupt lock. */
 void sw_panel_service(sw_engine *e,sw_panel *p);

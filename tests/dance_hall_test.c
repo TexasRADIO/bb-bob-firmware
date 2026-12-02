@@ -43,6 +43,16 @@ int main(void) {
     advance(200);
     sw_panel_button(&engine, &panel, SWP_FX);
     assert(engine.stop_bars == 2);
+    sw_panel_cue(&engine, &panel, SWP_CUE_FILL);
+    assert(engine.fill == 1 && panel.cue_touch);
+    sw_panel_cue(&engine, &panel, SWP_CUE_BREAK);
+    assert(engine.stop_bars == 2);
+    sw_panel_cue(&engine, &panel, SWP_CUE_LEON);
+    assert(engine.leon_pending || sw_call_active(&engine));
+    sw_panel_cue(&engine, &panel, SWP_CUE_THEME);
+    assert(engine.home_pending && (panel.queued_kind & 127u) == SWP_Q_THEME);
+    sw_panel_cue(&engine, &panel, SWP_CUE_END);
+    assert(engine.ending == 1 && (panel.queued_kind & 127u) == SWP_Q_END);
     sw_panel_button(&engine, &panel, SWP_LFO);
     assert(engine.modern_target == 1.f && sw_panel_then_now_notice(&panel));
     sw_panel_button(&engine, &panel, SWP_LFO);

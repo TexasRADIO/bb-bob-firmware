@@ -86,6 +86,11 @@ static void ed_rx(const uint8_t *data,unsigned length){
  if(type==BB_ED_MSG_TX_COMMIT){if(!editor.tx_open||!editor.staged_valid||n<2u||ed_read14(p)!=editor.tx_id){ed_result(BB_ED_MSG_REJECT,seq,BB_ED_RESULT_REFUSED);return;}uint8_t result=ed_apply();editor.revision++;editor.tx_open=editor.staged_valid=0;ed_result(BB_ED_MSG_ACK,seq,result);return;}
  if(type==BB_ED_MSG_TX_ABORT){editor.tx_open=editor.staged_valid=0;ed_result(BB_ED_MSG_ACK,seq,BB_ED_RESULT_OK);return;}
  if(type==BB_ED_MSG_PLAY||type==BB_ED_MSG_STOP){uint8_t want=type==BB_ED_MSG_PLAY;if((uint8_t)band.playing!=want){uint32_t start=critical_begin();sw_command(&band,SW_PLAY,0);critical_end(start);}ed_result(BB_ED_MSG_ACK,seq,BB_ED_RESULT_OK);return;}
+ if(type==BB_ED_MSG_CUE){
+  if(!editor.connected||editor.tx_open||n!=1u||p[0]>=SWP_CUE_COUNT){ed_result(BB_ED_MSG_REJECT,seq,BB_ED_RESULT_REFUSED);return;}
+  uint32_t start=critical_begin();sw_panel_cue(&band,&panel,p[0]);critical_end(start);
+  ed_result(BB_ED_MSG_ACK,seq,BB_ED_RESULT_QUEUED);return;
+ }
  if(type==BB_ED_MSG_SETTLE){ed_begin(BB_ED_MSG_SETTLE_REPLY,seq);ed32(editor.revision);ed_byte(editor.tx_open);ed_end();return;}
  ed_result(BB_ED_MSG_REJECT,seq,BB_ED_RESULT_NOT_SUPPORTED);
 }

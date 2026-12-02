@@ -24,6 +24,7 @@
 #define BB_ED_MSG_APPLIED 0x34u
 #define BB_ED_MSG_PLAY 0x40u
 #define BB_ED_MSG_STOP 0x41u
+#define BB_ED_MSG_CUE 0x42u
 #define BB_ED_MSG_PING 0x70u
 #define BB_ED_MSG_PONG 0x71u
 #define BB_ED_MSG_SETTLE 0x73u

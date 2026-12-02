@@ -1,0 +1,13 @@
+{
+  "schema": "bb-bob-full-install-app-package/v1",
+  "file": "BB-BOB-r42-app-base.fwsc",
+  "bytes": 610213,
+  "sha256": "e112c7e0bddf6a6297bf0eb9ae328aec6860964765a5b8cf84dec130de8c1e5d",
+  "app_bytes": 565468,
+  "app_sha256": "92238c0d703daefcef03dd12814536e91b744b52a953508bb1d96b386f49a062",
+  "product": "FM-1_92361042",
+  "display": "BB-BOB R42",
+  "loader_sha256": "08f51572507d23f812fc027e9c56edf1d8a26ab38f970afcb441f636575bb938",
+  "device_contacted": false,
+  "banks_in_fwsc": false
+}

@@ -11,12 +11,16 @@ static uint8_t incoming[128];
 static uint32_t incoming_length,pending;
 static uint8_t sent[4][180];
 static uint32_t sent_length[4],sent_count;
+static uint32_t last_cue=SWP_CUE_COUNT,cue_count;
+static int fail_send;
 
 static uint32_t critical_begin(void){return 0;}
 static void critical_end(uint32_t start){(void)start;}
 static int ota_frame_get(const uint8_t **p,uint32_t *n){if(!pending)return 0;*p=incoming;*n=incoming_length;return 1;}
 static void ota_frame_done(void){pending=0;}
-static int ota_wire_send(const uint8_t *p,uint32_t n){assert(sent_count<4&&n<=sizeof sent[0]);memcpy(sent[sent_count],p,n);sent_length[sent_count++]=n;return 1;}
+/* Real usb.c returns zero on success and -1 on timeout. */
+static int ota_wire_send(const uint8_t *p,uint32_t n){if(fail_send)return -1;assert(sent_count<4&&n<=sizeof sent[0]);memcpy(sent[sent_count],p,n);sent_length[sent_count++]=n;return 0;}
+void sw_panel_cue(sw_engine *e,sw_panel *p,uint32_t cue){(void)e;(void)p;last_cue=cue;cue_count++;}
 uint32_t sw_classic_slots(void){return 63;}
 uint32_t sw_classic_available(uint32_t index){return index<63;}
 uint32_t sw_classic_ready_count(void){return 63;}
@@ -60,6 +64,12 @@ int main(void){
  transaction(7,0,ED_BPM,1230);assert(band.bpm==123);
  transaction(0x21,6,ED_PLAYER_BASE+6,1);assert((band.players&(1u<<6))!=0);
  receive(BB_ED_MSG_PLAY,6,0,0);assert(band.playing==1);receive(BB_ED_MSG_PLAY,7,0,0);assert(band.playing==1);
+ for(uint8_t cue=0;cue<SWP_CUE_COUNT;cue++){receive(BB_ED_MSG_CUE,(uint16_t)(8+cue),&cue,1);assert(sent_count==1&&sent[0][6]==BB_ED_MSG_ACK&&sent[0][9]==BB_ED_RESULT_QUEUED);assert(last_cue==cue&&cue_count==(uint32_t)cue+1u);}
+ {const uint8_t bad[]={SWP_CUE_COUNT};receive(BB_ED_MSG_CUE,20,bad,1);assert(sent[0][6]==BB_ED_MSG_REJECT&&cue_count==SWP_CUE_COUNT);}
+ receive(BB_ED_MSG_CUE,21,0,0);assert(sent[0][6]==BB_ED_MSG_REJECT&&cue_count==SWP_CUE_COUNT);
+ editor.tx_open=1;{const uint8_t cue[]={SWP_CUE_FILL};receive(BB_ED_MSG_CUE,22,cue,1);assert(sent[0][6]==BB_ED_MSG_REJECT&&cue_count==SWP_CUE_COUNT);}editor.tx_open=0;
+ editor.connected=0;{const uint8_t cue[]={SWP_CUE_FILL};receive(BB_ED_MSG_CUE,23,cue,1);assert(sent[0][6]==BB_ED_MSG_REJECT&&cue_count==SWP_CUE_COUNT);}editor.connected=1;
+ fail_send=1;receive(BB_ED_MSG_PING,24,0,0);assert(sent_count==0&&editor.reply_len==0);fail_send=0;
  {const uint8_t foreign[]={0x7d,0x42,0x42,1};memcpy(incoming,foreign,sizeof foreign);incoming_length=sizeof foreign;pending=1;bob_editor_service();assert(pending==1);}
  return 0;
 }

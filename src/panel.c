@@ -76,6 +76,16 @@ void sw_panel_touch(sw_panel *p) {p->idle_ms=0;}
 static void queued(sw_engine *e,sw_panel *p,uint32_t kind,uint32_t value) {
  p->queued_rev=e->song_revision;p->queued_kind=(uint8_t)kind;p->queued_value=(uint8_t)value;p->status_ms=0;p->notice_ms=0;
 }
+void sw_panel_cue(sw_engine *e,sw_panel *p,uint32_t cue) {
+ if(cue>=SWP_CUE_COUNT)return;
+ sw_panel_touch(p);p->cue_touch=1;e->title=0;
+ static const uint8_t actions[]={SW_FILL,SW_STOPTIME,SW_LEON,SW_HOME,SW_END};
+ sw_command(e,actions[cue],0);
+ if(cue==SWP_CUE_END){queued(e,p,SWP_Q_END,0);react(e,5);}
+ else if(cue==SWP_CUE_THEME){queued(e,p,SWP_Q_THEME,0);react(e,4);}
+ else if(cue==SWP_CUE_LEON&&(e->leon_pending||sw_call_active(e)))queued(e,p,SWP_Q_LEON,0);
+ else say(p,"BAND CUE");
+}
 static void songs(sw_engine *e,sw_panel *p) {
  if(p->page!=SWP_SONG) {p->cursor=e->song.classic_id;page(e,p,SWP_SONG);}
 }
@@ -169,9 +179,10 @@ void sw_panel_key(sw_engine *e,sw_panel *p,uint32_t key,uint32_t down) {
   for(uint32_t i=0;i<8;i++)if(key==sw_panel_white(i)) {
    if(p->page==SWP_BAND)sw_command(e,SW_PLAYER,(int)i);
    else if(p->page==SWP_KEEPS)p->slot=(uint8_t)i;
-   else {static const uint8_t actions[]={SW_FILL,SW_STOPTIME,SW_LEON,SW_HOME,SW_END,SW_BAND,SW_AUTO_CALL,SW_SOURCE_SOLOS};
-    int value=i==5?255:i==6?!e->auto_calls:i==7?!e->source_solos:0;sw_command(e,actions[i],value);
-    if(i==4) {queued(e,p,SWP_Q_END,0);react(e,5);}else if(i==3) {queued(e,p,SWP_Q_THEME,0);react(e,4);}else if(i==2&&(e->leon_pending||sw_call_active(e)))queued(e,p,SWP_Q_LEON,0);else say(p,"BAND CUE");p->cue_touch=i!=6&&i!=7;}
+   else {if(i<SWP_CUE_COUNT)sw_panel_cue(e,p,i);
+    else {static const uint8_t actions[]={SW_BAND,SW_AUTO_CALL,SW_SOURCE_SOLOS};
+     int value=i==5?255:i==6?!e->auto_calls:!e->source_solos;sw_command(e,actions[i-5],value);
+     say(p,"BAND CUE");}}
    return;
   }
   if(p->page==SWP_DIRECT)sw_key_on(e,key,(uint32_t)(53+(int)key+p->octave*12),sw_panel_player(p));

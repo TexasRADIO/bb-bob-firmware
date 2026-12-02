@@ -1,0 +1,22 @@
+{
+  "schema": "bb-bob-hub-release/v1",
+  "product": "FM-1_92361042",
+  "display": "BB-BOB R42",
+  "file": "BB-BOB-r42-conductor-candidate.fwsc",
+  "package_sha256": "2f51b136a7f79a8a6faee5bf78e1a37d53b05fc97d29fb35a6dd4302317b8445",
+  "base_file": "BB-BOB-r42-app-base.fwsc",
+  "base_sha256": "e112c7e0bddf6a6297bf0eb9ae328aec6860964765a5b8cf84dec130de8c1e5d",
+  "app_bytes": 565468,
+  "app_sha256": "92238c0d703daefcef03dd12814536e91b744b52a953508bb1d96b386f49a062",
+  "loader_file": "BB-BOB-r42-loader.bin",
+  "loader_sha256": "08f51572507d23f812fc027e9c56edf1d8a26ab38f970afcb441f636575bb938",
+  "timbres_sha256": "37cef61ad3d458bfdcfddced93dea3bb41bc530dde6d49067fd35cea8320e4de",
+  "art_sha256": "05a66dee28cdc3d4ba4e5696236ee069b4473695803dd0d775e0224bb7c09403",
+  "voice_sha256": "7faccb9dc07358cc1fbdf3e0add3616af4402b30cdd51e05be35749dce0729a7",
+  "banks_in_fwsc": true,
+  "editor_protocol": {"version": 0, "product": 5, "build": 42, "snapshot_bytes": 42, "cue_message": 66},
+  "revision": 42,
+  "candidate": true,
+  "hardware_tested": false,
+  "public_release": false
+}
