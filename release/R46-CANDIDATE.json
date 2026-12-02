@@ -26,7 +26,7 @@
   "candidate": true,
   "hardware_tested": true,
   "hardware_qualified": false,
-  "hardware_result": "R46 native USB: 600 editor transactions with 28 exact retries, single revision each, no open transaction or ingress drops; three muted 180-second Then/Now/Funk windows with zero audio/DMA misses. Returned to Big Beat Build 101; fresh USB identity confirmed. Public editor retry behavior and analogue listening remain unverified.",
+  "hardware_result": "R46 native USB: 600 editor transactions with 28 exact retries, single revision each, no open transaction or ingress drops; three muted 180-second Then/Now/Funk windows with zero audio/DMA misses. Staged public editor host passed 10 tests and physical Chrome WebMIDI edit, Undo and reconnect. Returned to Big Beat Build 101; fresh USB identity confirmed. Analogue listening and screen remain unverified; live /editor/ currently returns 404.",
   "public_release": false,
   "render_placement": "RAMTEXT"
 }
