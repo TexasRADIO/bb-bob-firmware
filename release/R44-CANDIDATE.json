@@ -1,0 +1,32 @@
+{
+  "schema": "bb-bob-hub-release/v1",
+  "product": "FM-1_92361044",
+  "display": "BB-BOB R44",
+  "file": "BB-BOB-r44-ram-audio-candidate.fwsc",
+  "package_sha256": "4b0e21dd877df5ad0acb3bb7113fa12b6082e8d171c468264eedf320793bdb79",
+  "base_file": "BB-BOB-r44-app-base.fwsc",
+  "base_sha256": "c49dfbbef6768fdf44b73fbbe9c5c2f59713fdcd8b9310794d9ba763f9044117",
+  "app_bytes": 566400,
+  "app_sha256": "a7cfb070b1bf843b3cabee45bb775e4598051ebefc0664bd5366a94e493ec0e7",
+  "loader_file": "r44-ram/loader.bin",
+  "loader_sha256": "08f51572507d23f812fc027e9c56edf1d8a26ab38f970afcb441f636575bb938",
+  "timbres_sha256": "37cef61ad3d458bfdcfddced93dea3bb41bc530dde6d49067fd35cea8320e4de",
+  "art_sha256": "05a66dee28cdc3d4ba4e5696236ee069b4473695803dd0d775e0224bb7c09403",
+  "voice_sha256": "7faccb9dc07358cc1fbdf3e0add3616af4402b30cdd51e05be35749dce0729a7",
+  "banks_in_fwsc": true,
+  "editor_protocol": {
+    "version": 0,
+    "product": 5,
+    "build": 44,
+    "snapshot_bytes": 42,
+    "cue_message": 66
+  },
+  "revision": 44,
+  "peak_context_diagnostic": false,
+  "candidate": true,
+  "hardware_tested": true,
+  "hardware_qualified": false,
+  "hardware_result": "Three 180-second muted timing windows passed; long editor transaction stress lost a BEGIN request after 65 commits.",
+  "public_release": false,
+  "render_placement": "RAMTEXT"
+}

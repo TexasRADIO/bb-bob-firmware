@@ -1,12 +1,12 @@
 .PHONY: package verify test
 
-BASE_PACKAGE ?= release/BB-BOB-r43-app-base.fwsc
+BASE_PACKAGE ?= release/BB-BOB-r44-app-base.fwsc
 TIMBRES ?= release/timbres.bank
 ART ?= release/art.bank
 VOICE ?= release/voice.bank
-LOADER ?= build/r43-peak/loader.bin
-OUTPUT ?= release/BB-BOB-r43-editor-timing-candidate.fwsc
-RELEASE_MANIFEST ?= release/R43-CANDIDATE.json
+LOADER ?= build/r44-ram/loader.bin
+OUTPUT ?= release/BB-BOB-r44-ram-audio-candidate.fwsc
+RELEASE_MANIFEST ?= release/R44-CANDIDATE.json
 
 package:
 	PYTHONDONTWRITEBYTECODE=1 python3 tools/embed_banks.py \

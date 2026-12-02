@@ -1,11 +1,11 @@
 {
   "schema": "bb-bob-identity/v1",
   "display_name": "BB-BOB",
-  "revision": 43,
-  "version": "R43",
-  "display_version": "BB-BOB R43",
-  "product_id": "FM-1_92361043",
+  "revision": 44,
+  "version": "R44",
+  "display_version": "BB-BOB R44",
+  "product_id": "FM-1_92361044",
   "family_id": "92361",
   "reservation_status": "Unique BB-BOB package identity",
-  "package_name": "BB-BOB-r43-editor-timing-candidate.fwsc"
+  "package_name": "BB-BOB-r44-ram-audio-candidate.fwsc"
 }
