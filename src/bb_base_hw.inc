@@ -1,18 +1,19 @@
 /* SPDX-License-Identifier: GPL-3.0-only
  * BB-BOB base machine, device side (included once by fm1_main.c, after the HAL headers).
- * Links the pinned Felucca USB-MIDI driver and owned hardened M-UPGRADE entry (src/bb_ota.inc),
+ * Links the BB-BOB application USB adaptation and owned hardened M-UPGRADE entry (src/bb_ota.inc),
  * restricts flash writes to the M-UPGRADE staging area, and supplies the hooks ota.c needs. */
 #define FELUCCA_CDC 1                    /* CDC bank installer plus MIDI updater */
 #define FELUCCA_CDC_DEFAULT 1
 #define FELUCCA_UAC 0                    /* no USB audio input (bytes; a later option) */
-#define FELUCCA_OTA 1                    /* M-UPGRADE entry: the way home to BB1 */
+#define FELUCCA_OTA 1                    /* M-UPGRADE entry: normal installer and return path */
 #define FELUCCA_OTA_DRYRUN 0
+#define BB_BOB_SYSEX_QUEUE 1             /* app-only two-frame editor/OTA handoff; loader stays pinned */
 /* Identity answered to the updater handshake. The running application and the
  * package marker must use the same generated BB-BOB product identity. */
 #define BB_PACKAGE_ID SW_BOB_PRODUCT_ID
 #define FELUCCA_ID BB_PACKAGE_ID
 #define RING_PUBLISH() __asm__ volatile("" ::: "memory")
-/* Writes are confined to M-UPGRADE staging plus the two fixed, host-held bank slots.
+/* Writes are confined to M-UPGRADE staging plus the fixed, host-held bank slots.
  * ota_in_area below remains staging-only; the bank console applies its own stopped,
  * master-zero, held-session protocol before either bank range is reachable. */
 #define FL_RANGE_OK(off, n) (FL_IN(off, n, FL_OTA_LO, FL_OTA_HI) || \
@@ -20,7 +21,7 @@
                              FL_IN(off, n, 0xE8000u, 0xFC000u))
 #include "fm1_flash.h"
 #include "fm1_flash_id.h"
-#include "../vendor/fm1/src/usb.c"
+#include "bb_usb_app.inc"
 #include "../vendor/fm1/src/midi_uart.c"   /* TRS MIDI IN: UART1 RX DMA, polled with USB from TIMER5 */
 
 /* ---- MIDI in: always drained, so a host or a TRS sender is never stalled ---- */
@@ -331,6 +332,9 @@ static void bb_service(void (*stop)(void), uint32_t playing, uint32_t master)
 #endif
         } else if (cmd == BB_CMD_SELFTEST) {
             len = bb_sx_selftest(out, &bb_test);
+        } else if (cmd == BB_CMD_RX_STATS) {
+            uint32_t w[4] = {sx_in.completed, sx_in.drops, sx_in.overlong, sx_in.write - sx_in.read};
+            len = bb_sx_words(out, cmd, w, 4);
         } else if (cmd == BB_CMD_SAFE) {
             len = bb_sx_ack(out, cmd, 0);
             ota_wire_send(out, len);

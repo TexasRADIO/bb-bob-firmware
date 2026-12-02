@@ -74,6 +74,25 @@ int main(void){
   memcpy(incoming,short_editor,sizeof short_editor);incoming_length=sizeof short_editor;pending=1;
   sent_count=0;bob_editor_service();assert(pending==0&&sent_count==0);
   receive(BB_ED_MSG_PING,25,0,0);assert(pending==0&&sent_count==1&&sent[0][6]==BB_ED_MSG_PONG);}
+ {const uint32_t revision=editor.revision;
+  const uint8_t long_begin[]={0,0,0,0,0x22,0,55,0};
+  receive(BB_ED_MSG_TX_BEGIN,26,long_begin,sizeof long_begin);
+  assert(sent_count==1&&sent[0][6]==BB_ED_MSG_REJECT&&!editor.tx_open);
+  const uint8_t begin[]={0,0,0,0,0x22,0,55};
+  receive(BB_ED_MSG_TX_BEGIN,27,begin,sizeof begin);
+  assert(sent_count==1&&sent[0][6]==BB_ED_MSG_ACK&&editor.tx_open);
+  const uint8_t long_set[]={0x22,0,0x44,0x26,0,100,0};
+  receive(BB_ED_MSG_SET,28,long_set,sizeof long_set);
+  assert(sent_count==1&&sent[0][6]==BB_ED_MSG_REJECT&&!editor.staged_valid);
+  receive(BB_ED_MSG_SET,29,long_set,sizeof long_set-1u);
+  assert(sent_count==1&&sent[0][6]==BB_ED_MSG_APPLIED&&editor.staged_valid);
+  const uint8_t long_commit[]={0,55,0};
+  receive(BB_ED_MSG_TX_COMMIT,30,long_commit,sizeof long_commit);
+  assert(sent_count==1&&sent[0][6]==BB_ED_MSG_REJECT&&editor.tx_open&&editor.revision==revision);
+  receive(BB_ED_MSG_TX_ABORT,31,0,0);assert(!editor.tx_open&&editor.revision==revision);
+  const uint8_t extra[]={0};const uint8_t playing=band.playing;
+  receive(BB_ED_MSG_PLAY,32,extra,sizeof extra);
+  assert(sent_count==1&&sent[0][6]==BB_ED_MSG_REJECT&&band.playing==playing);}
  {const uint8_t foreign[]={0x7d,0x42,0x42,1};memcpy(incoming,foreign,sizeof foreign);incoming_length=sizeof foreign;pending=1;bob_editor_service();assert(pending==1);}
  return 0;
 }

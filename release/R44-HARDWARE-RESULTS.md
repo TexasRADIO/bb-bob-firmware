@@ -28,6 +28,10 @@ The first rapid set of 40 texture transactions completed. In a further 100-trans
 
 The one-slot USB SysEx receive path in `vendor/fm1/src/usb.c` can discard a new frame while a previous one is pending. R43 released that slot before replying and stopped the OTA service consuming editor frames, but R44's long run shows this was not sufficient. A host/USB receive capture and a bounded queue or equivalent acknowledgment discipline are needed before declaring the editor reliable. The host should use `SETTLE` after a timeout to distinguish a lost command from a lost reply.
 
+### Same-day repeat
+
+A repeat install of the exact R44 package followed the first result. A 100-transaction run with a 10 ms pause after each reply passed. A further 500-transaction run with the same pause completed 134 transactions, then `COMMIT` sequence 406 timed out with no raw reply. `SETTLE` reported revision 235 and an open transaction, so that COMMIT had not applied; an acknowledged ABORT cleared it. The device remained responsive. This rules out a simple 10 ms host pause as a complete fix. Raw records: `R44-EDITOR-PACED-RAW.json` and `R44-EDITOR-PACED-REPEAT.json`. The normal updater returned Build 101, and a fresh independent identity query again reported `FM-1_103101`; raw return record: `R44-PACED-RETURN-RAW.json`. Neither repeat establishes byte-exact full-flash readback.
+
 ## Performance change and release gate
 
 R44 places the audio renderer and helpers in RAMTEXT. The previous diagnostic R43 run showed screen-draw/XIP contention, including 35 Now misses. R44 uses 12,332 of the available 24,576 RAMTEXT bytes, leaving 12,244; general RAM headroom is 5,092 bytes and pool headroom is 30,328 bytes. The new art lookup is a binary search over validated IDs. The bank content, voice recordings, loader and updater are unchanged from R43. `make test` and the offline loader simulation passed before the hardware write; the latter exercised the application and three bank ranges and preserved the protected head, projects and presets.

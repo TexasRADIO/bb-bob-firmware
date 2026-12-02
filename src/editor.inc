@@ -78,20 +78,20 @@ static uint8_t ed_apply(void){
 }
 static void ed_rx(const uint8_t *data,unsigned length){
  if(length<3u)return;uint8_t type=data[0];uint16_t seq=ed_read14(data+1);const uint8_t *p=data+3;unsigned n=length-3u;
- if(type==BB_ED_MSG_HELLO){if(!n||p[0]!=BB_ED_PROTOCOL_VERSION){ed_result(BB_ED_MSG_REJECT,seq,BB_ED_RESULT_NOT_SUPPORTED);return;}ed_begin(BB_ED_MSG_HELLO_REPLY,seq);ed_byte(BB_ED_PROTOCOL_VERSION);ed_byte(BB_ED_PRODUCT_BB_BOB);ed14(SW_BOB_REVISION);ed32(0x424f4231u);ed_byte(112);ed_byte(0x45);ed14(63);ed14(0);ed14(0);ed_end();editor.connected=1;return;}
- if(type==BB_ED_MSG_SNAPSHOT_BEGIN){ed_send_snapshot(seq);return;}
- if(type==BB_ED_MSG_PING){ed_begin(BB_ED_MSG_PONG,seq);ed_end();return;}
- if(type==BB_ED_MSG_TX_BEGIN){if(!editor.connected||n<7u||editor.tx_open){ed_result(BB_ED_MSG_REJECT,seq,BB_ED_RESULT_REFUSED);return;}uint32_t base=ed_read28(p);if(base&&base!=editor.revision){ed_begin(BB_ED_MSG_CONFLICT,seq);ed32(editor.revision);ed_end();return;}editor.domain=p[4];editor.tx_id=ed_read14(p+5);editor.tx_open=1;editor.staged_valid=0;ed_result(BB_ED_MSG_ACK,seq,BB_ED_RESULT_OK);return;}
- if(type==BB_ED_MSG_SET){if(!editor.tx_open||editor.staged_valid||n<6u||p[0]!=editor.domain||!ed_map(p[0],p[1],ed_read14(p+2),ed_read14(p+4))){ed_result(BB_ED_MSG_REJECT,seq,BB_ED_RESULT_UNKNOWN_FIELD);return;}editor.staged_valid=1;ed_result(BB_ED_MSG_APPLIED,seq,BB_ED_RESULT_OK);return;}
- if(type==BB_ED_MSG_TX_COMMIT){if(!editor.tx_open||!editor.staged_valid||n<2u||ed_read14(p)!=editor.tx_id){ed_result(BB_ED_MSG_REJECT,seq,BB_ED_RESULT_REFUSED);return;}uint8_t result=ed_apply();editor.revision++;editor.tx_open=editor.staged_valid=0;ed_result(BB_ED_MSG_ACK,seq,result);return;}
- if(type==BB_ED_MSG_TX_ABORT){editor.tx_open=editor.staged_valid=0;ed_result(BB_ED_MSG_ACK,seq,BB_ED_RESULT_OK);return;}
- if(type==BB_ED_MSG_PLAY||type==BB_ED_MSG_STOP){uint8_t want=type==BB_ED_MSG_PLAY;if((uint8_t)band.playing!=want){uint32_t start=critical_begin();sw_command(&band,SW_PLAY,0);critical_end(start);}ed_result(BB_ED_MSG_ACK,seq,BB_ED_RESULT_OK);return;}
+ if(type==BB_ED_MSG_HELLO){if(n!=1u||p[0]!=BB_ED_PROTOCOL_VERSION){ed_result(BB_ED_MSG_REJECT,seq,BB_ED_RESULT_NOT_SUPPORTED);return;}ed_begin(BB_ED_MSG_HELLO_REPLY,seq);ed_byte(BB_ED_PROTOCOL_VERSION);ed_byte(BB_ED_PRODUCT_BB_BOB);ed14(SW_BOB_REVISION);ed32(0x424f4231u);ed_byte(112);ed_byte(0x45);ed14(63);ed14(0);ed14(0);ed_end();editor.connected=1;return;}
+ if(type==BB_ED_MSG_SNAPSHOT_BEGIN){if(n){ed_result(BB_ED_MSG_REJECT,seq,BB_ED_RESULT_REFUSED);return;}ed_send_snapshot(seq);return;}
+ if(type==BB_ED_MSG_PING){if(n){ed_result(BB_ED_MSG_REJECT,seq,BB_ED_RESULT_REFUSED);return;}ed_begin(BB_ED_MSG_PONG,seq);ed_end();return;}
+ if(type==BB_ED_MSG_TX_BEGIN){if(!editor.connected||n!=7u||editor.tx_open){ed_result(BB_ED_MSG_REJECT,seq,BB_ED_RESULT_REFUSED);return;}uint32_t base=ed_read28(p);if(base&&base!=editor.revision){ed_begin(BB_ED_MSG_CONFLICT,seq);ed32(editor.revision);ed_end();return;}editor.domain=p[4];editor.tx_id=ed_read14(p+5);editor.tx_open=1;editor.staged_valid=0;ed_result(BB_ED_MSG_ACK,seq,BB_ED_RESULT_OK);return;}
+ if(type==BB_ED_MSG_SET){if(!editor.tx_open||editor.staged_valid||n!=6u||p[0]!=editor.domain||!ed_map(p[0],p[1],ed_read14(p+2),ed_read14(p+4))){ed_result(BB_ED_MSG_REJECT,seq,BB_ED_RESULT_UNKNOWN_FIELD);return;}editor.staged_valid=1;ed_result(BB_ED_MSG_APPLIED,seq,BB_ED_RESULT_OK);return;}
+ if(type==BB_ED_MSG_TX_COMMIT){if(!editor.tx_open||!editor.staged_valid||n!=2u||ed_read14(p)!=editor.tx_id){ed_result(BB_ED_MSG_REJECT,seq,BB_ED_RESULT_REFUSED);return;}uint8_t result=ed_apply();editor.revision++;editor.tx_open=editor.staged_valid=0;ed_result(BB_ED_MSG_ACK,seq,result);return;}
+ if(type==BB_ED_MSG_TX_ABORT){if(n){ed_result(BB_ED_MSG_REJECT,seq,BB_ED_RESULT_REFUSED);return;}editor.tx_open=editor.staged_valid=0;ed_result(BB_ED_MSG_ACK,seq,BB_ED_RESULT_OK);return;}
+ if(type==BB_ED_MSG_PLAY||type==BB_ED_MSG_STOP){if(n){ed_result(BB_ED_MSG_REJECT,seq,BB_ED_RESULT_REFUSED);return;}uint8_t want=type==BB_ED_MSG_PLAY;if((uint8_t)band.playing!=want){uint32_t start=critical_begin();sw_command(&band,SW_PLAY,0);critical_end(start);}ed_result(BB_ED_MSG_ACK,seq,BB_ED_RESULT_OK);return;}
  if(type==BB_ED_MSG_CUE){
   if(!editor.connected||editor.tx_open||n!=1u||p[0]>=SWP_CUE_COUNT){ed_result(BB_ED_MSG_REJECT,seq,BB_ED_RESULT_REFUSED);return;}
   uint32_t start=critical_begin();sw_panel_cue(&band,&panel,p[0]);critical_end(start);
   ed_result(BB_ED_MSG_ACK,seq,BB_ED_RESULT_QUEUED);return;
  }
- if(type==BB_ED_MSG_SETTLE){ed_begin(BB_ED_MSG_SETTLE_REPLY,seq);ed32(editor.revision);ed_byte(editor.tx_open);ed_end();return;}
+ if(type==BB_ED_MSG_SETTLE){if(n){ed_result(BB_ED_MSG_REJECT,seq,BB_ED_RESULT_REFUSED);return;}ed_begin(BB_ED_MSG_SETTLE_REPLY,seq);ed32(editor.revision);ed_byte(editor.tx_open);ed_end();return;}
  ed_result(BB_ED_MSG_REJECT,seq,BB_ED_RESULT_NOT_SUPPORTED);
 }
 static void bob_editor_init(void){memset(&editor,0,sizeof editor);editor.revision=1;}

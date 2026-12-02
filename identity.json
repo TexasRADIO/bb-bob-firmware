@@ -1,11 +1,11 @@
 {
   "schema": "bb-bob-identity/v1",
   "display_name": "BB-BOB",
-  "revision": 44,
-  "version": "R44",
-  "display_version": "BB-BOB R44",
-  "product_id": "FM-1_92361044",
+  "revision": 45,
+  "version": "R45",
+  "display_version": "BB-BOB R45",
+  "product_id": "FM-1_92361045",
   "family_id": "92361",
   "reservation_status": "Unique BB-BOB package identity",
-  "package_name": "BB-BOB-r44-ram-audio-candidate.fwsc"
+  "package_name": "BB-BOB-r45-editor-queue-candidate.fwsc"
 }

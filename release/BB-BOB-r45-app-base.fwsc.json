@@ -1,0 +1,13 @@
+{
+  "schema": "bb-bob-full-install-app-package/v1",
+  "file": "BB-BOB-r45-app-base.fwsc",
+  "bytes": 610213,
+  "sha256": "70d7b593c5c7405ecf22c39cb10ebd7c834a8f5013240da7160985211125f750",
+  "app_bytes": 567104,
+  "app_sha256": "5566d70df6ee3102d22d68bb0237f3bf8e2cd94a3445e02e6e8332e27fc9d5f3",
+  "product": "FM-1_92361045",
+  "display": "BB-BOB R45",
+  "loader_sha256": "08f51572507d23f812fc027e9c56edf1d8a26ab38f970afcb441f636575bb938",
+  "device_contacted": false,
+  "banks_in_fwsc": false
+}

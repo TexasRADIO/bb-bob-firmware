@@ -1,0 +1,32 @@
+{
+  "schema": "bb-bob-hub-release/v1",
+  "product": "FM-1_92361045",
+  "display": "BB-BOB R45",
+  "file": "BB-BOB-r45-editor-queue-candidate.fwsc",
+  "package_sha256": "861f48e0da129fcf7360fcb1623a13a0ef2872451a3c63e0c0d3675232049326",
+  "base_file": "BB-BOB-r45-app-base.fwsc",
+  "base_sha256": "70d7b593c5c7405ecf22c39cb10ebd7c834a8f5013240da7160985211125f750",
+  "app_bytes": 567104,
+  "app_sha256": "5566d70df6ee3102d22d68bb0237f3bf8e2cd94a3445e02e6e8332e27fc9d5f3",
+  "loader_file": "r45-foundation/loader.bin",
+  "loader_sha256": "08f51572507d23f812fc027e9c56edf1d8a26ab38f970afcb441f636575bb938",
+  "timbres_sha256": "37cef61ad3d458bfdcfddced93dea3bb41bc530dde6d49067fd35cea8320e4de",
+  "art_sha256": "05a66dee28cdc3d4ba4e5696236ee069b4473695803dd0d775e0224bb7c09403",
+  "voice_sha256": "7faccb9dc07358cc1fbdf3e0add3616af4402b30cdd51e05be35749dce0729a7",
+  "banks_in_fwsc": true,
+  "editor_protocol": {
+    "version": 0,
+    "product": 5,
+    "build": 45,
+    "snapshot_bytes": 42,
+    "cue_message": 66
+  },
+  "revision": 45,
+  "peak_context_diagnostic": false,
+  "candidate": true,
+  "hardware_tested": false,
+  "hardware_qualified": false,
+  "hardware_result": "Offline candidate only; R45 editor and timing tests pending.",
+  "public_release": false,
+  "render_placement": "RAMTEXT"
+}
