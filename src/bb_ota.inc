@@ -29,6 +29,9 @@
 #define OTA_LDR_DCRC 0x5881u
 #define OTA_LDR_LEN 0x4DE1u
 #define OTA_FRAME_MAX 640u                       /* 512-B response = 605 wire bytes */
+#ifndef OTA_POOL
+#define OTA_POOL __attribute__((section(".pool")))
+#endif
 
 static int ota_wire_send(const uint8_t *p, uint32_t n);
 static int ota_frame_get(const uint8_t **p, uint32_t *n);
@@ -104,7 +107,7 @@ static uint32_t ota_unpack7(const uint8_t *in, uint32_t n, uint8_t *out, uint32_
 }
 
 static uint8_t ota_msg[8 + 32], ota_wire[2 + 48];
-static uint8_t ota_dec[OTA_FRAME_MAX] __attribute__((section(".pool")));   /* decoded host message */
+static uint8_t ota_dec[OTA_FRAME_MAX] OTA_POOL;   /* decoded host message */
 
 static int ota_send_msg(uint32_t cmd, const uint8_t *body, uint32_t n)   /* n <= 32 */
 {
@@ -157,6 +160,14 @@ static uint32_t ota_take(void)
 /* main loop, outside a session: answer handshakes */
 static void ota_service(void)
 {
+    const uint8_t *p;
+    uint32_t n;
+    /* The editor is serviced before bb_service. If its next frame arrives
+       between those two polls, leave it in the single USB slot for the next
+       editor poll instead of consuming it as an invalid updater message. */
+    if (ota_frame_get(&p, &n) && n >= 5u && p[0] == 0 && p[1] == 0x22 &&
+        p[2] == 0x24 && p[3] == 0x35 && p[4] == 0x05)
+        return;
     uint32_t d = ota_take();
     if (d == 7u && ota_dec[2] == 0x11)
         ota_reply_identity();
@@ -261,7 +272,7 @@ static int ota_ufw(uint8_t *hdr, uint32_t *fl_off, uint32_t *fl_len, uint32_t *o
 
 static int ota_stage(void)                       /* steps 1..6; 0 = host said success */
 {
-    static uint8_t hdr[0x400] __attribute__((section(".pool"))), b[512] __attribute__((section(".pool"))), mine[512] __attribute__((section(".pool")));
+    static uint8_t hdr[0x400] OTA_POOL, b[512] OTA_POOL, mine[512] OTA_POOL;
     uint32_t i, n, ota_off, ota_len, fl_off, fl_len, c, len, own, official;
     int rc;
     /* 1. UFW header + entry list */

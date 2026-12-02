@@ -1,12 +1,12 @@
 .PHONY: package verify test
 
-BASE_PACKAGE ?= release/BB-BOB-r42-app-base.fwsc
+BASE_PACKAGE ?= release/BB-BOB-r43-app-base.fwsc
 TIMBRES ?= release/timbres.bank
 ART ?= release/art.bank
 VOICE ?= release/voice.bank
-LOADER ?= release/BB-BOB-r42-loader.bin
-OUTPUT ?= release/BB-BOB-r42-conductor-candidate.fwsc
-RELEASE_MANIFEST ?= release/R42-CANDIDATE.json
+LOADER ?= build/r43-peak/loader.bin
+OUTPUT ?= release/BB-BOB-r43-editor-timing-candidate.fwsc
+RELEASE_MANIFEST ?= release/R43-CANDIDATE.json
 
 package:
 	PYTHONDONTWRITEBYTECODE=1 python3 tools/embed_banks.py \
@@ -25,12 +25,17 @@ build/host/editor-test: tests/editor_test.c src/editor.inc src/editor_gen.h src/
 	mkdir -p build/host
 	$(CC) -std=c11 -Wall -Wextra -Werror -Wno-unused-function -Isrc tests/editor_test.c -o $@
 
-test: verify build/host/art2-test build/host/dance-hall-test build/host/editor-test build/host/master-show-test build/host/flash-id-test build/host/animation-bank-test
+build/host/ota-route-test: tests/ota_route_test.c src/bb_ota.inc
+	mkdir -p build/host
+	$(CC) -std=c11 -O2 -Wall -Wextra -Werror -Wno-unused-function -Isrc tests/ota_route_test.c -o $@
+
+test: verify build/host/art2-test build/host/dance-hall-test build/host/editor-test build/host/ota-route-test build/host/master-show-test build/host/flash-id-test build/host/animation-bank-test
 	build/host/dance-hall-test
 	mkdir -p build/host
 	$(CC) -std=c11 -Wall -Wextra -Werror -Wno-unused-function -O2 tests/loader_test.c -o build/host/loader-test
 	build/host/loader-test "$(BASE_PACKAGE)" "$(OUTPUT)"
 	build/host/editor-test
+	build/host/ota-route-test
 	build/host/master-show-test
 	build/host/flash-id-test
 	build/host/animation-bank-test "$(ART)" build/host/r39-show.ppm "$(VOICE)"

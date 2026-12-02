@@ -8,7 +8,14 @@ static uint32_t u32(const uint8_t *p){return u16(p)|u16(p+2)<<16;}
 static uint32_t crc(const uint8_t *p,uint32_t n,void (*poll)(void)){
  uint32_t v=~0u;for(uint32_t i=0;i<n;i++){v^=p[i];for(uint32_t k=0;k<8;k++)v=(v>>1)^(0xedb88320u&(0u-(v&1u)));if(poll&&!(i&1023u))poll();}return ~v;
 }
-static const uint8_t *find(uint32_t id){for(uint32_t i=0;i<count;i++){const uint8_t *q=bank+32+i*32;if(u16(q)==id)return q;}return 0;}
+/* Open validates ascending IDs. Binary lookup bounds flash header reads to
+   five per sprite, including each overlay and its base. */
+static const uint8_t *find(uint32_t id){
+ uint32_t lo=0,hi=count;
+ while(lo<hi){uint32_t mid=lo+(hi-lo)/2;const uint8_t *q=bank+32+mid*32;uint32_t found=u16(q);
+  if(found==id)return q;if(found<id)lo=mid+1;else hi=mid;}
+ return 0;
+}
 int sw_art2_ready(void){return bank!=0;}
 int sw_art2_open(const void *voice,uint32_t bytes,void (*poll)(void)){
  bank=0;count=extent=0;if(!voice||bytes!=163840u)return 0;

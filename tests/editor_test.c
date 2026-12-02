@@ -19,7 +19,7 @@ static void critical_end(uint32_t start){(void)start;}
 static int ota_frame_get(const uint8_t **p,uint32_t *n){if(!pending)return 0;*p=incoming;*n=incoming_length;return 1;}
 static void ota_frame_done(void){pending=0;}
 /* Real usb.c returns zero on success and -1 on timeout. */
-static int ota_wire_send(const uint8_t *p,uint32_t n){if(fail_send)return -1;assert(sent_count<4&&n<=sizeof sent[0]);memcpy(sent[sent_count],p,n);sent_length[sent_count++]=n;return 0;}
+static int ota_wire_send(const uint8_t *p,uint32_t n){assert(!pending);if(fail_send)return -1;assert(sent_count<4&&n<=sizeof sent[0]);memcpy(sent[sent_count],p,n);sent_length[sent_count++]=n;return 0;}
 void sw_panel_cue(sw_engine *e,sw_panel *p,uint32_t cue){(void)e;(void)p;last_cue=cue;cue_count++;}
 uint32_t sw_classic_slots(void){return 63;}
 uint32_t sw_classic_available(uint32_t index){return index<63;}

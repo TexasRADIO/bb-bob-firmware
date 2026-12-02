@@ -28,7 +28,7 @@ static void ed_begin(uint8_t type,uint16_t seq){static const uint8_t h[]={0xf0,B
 static int ed_byte(uint8_t value){if(value>127u||editor.reply_len>=sizeof editor.reply-1u)return 0;editor.reply[editor.reply_len++]=value;return 1;}
 static void ed14(uint16_t value){ed_byte((uint8_t)(value>>7));ed_byte((uint8_t)(value&127u));}
 static void ed32(uint32_t value){ed_byte((uint8_t)((value>>28)&15u));ed_byte((uint8_t)((value>>21)&127u));ed_byte((uint8_t)((value>>14)&127u));ed_byte((uint8_t)((value>>7)&127u));ed_byte((uint8_t)(value&127u));}
-static void ed_end(void){editor.reply[editor.reply_len++]=0xf7u;if(ota_wire_send(editor.reply,editor.reply_len))editor.reply_len=0;}
+static void ed_end(void){editor.reply[editor.reply_len++]=0xf7u;(void)ota_wire_send(editor.reply,editor.reply_len);editor.reply_len=0;}
 static void ed_result(uint8_t type,uint16_t seq,uint8_t result){ed_begin(type,seq);ed_byte(result);ed_end();}
 
 typedef struct{uint8_t bytes[80];uint16_t length;} BobSnapshot;
@@ -95,4 +95,13 @@ static void ed_rx(const uint8_t *data,unsigned length){
  ed_result(BB_ED_MSG_REJECT,seq,BB_ED_RESULT_NOT_SUPPORTED);
 }
 static void bob_editor_init(void){memset(&editor,0,sizeof editor);editor.revision=1;}
-static void bob_editor_service(void){const uint8_t *frame;uint32_t length;if(ota_frame_get(&frame,&length)&&length>=8u&&frame[0]==BB_ED_MFR_0&&frame[1]==BB_ED_MFR_1&&frame[2]==BB_ED_MFR_2&&frame[3]==BB_ED_DEVICE&&frame[4]==BB_ED_FAMILY){ed_rx(frame+5u,(unsigned)(length-5u));ota_frame_done();}}
+static void bob_editor_service(void){
+ const uint8_t *frame;uint32_t length;uint8_t copy[32];
+ if(!ota_frame_get(&frame,&length)||length<8u||frame[0]!=BB_ED_MFR_0||frame[1]!=BB_ED_MFR_1||
+    frame[2]!=BB_ED_MFR_2||frame[3]!=BB_ED_DEVICE||frame[4]!=BB_ED_FAMILY)return;
+ /* The USB parser has one pending SysEx slot. A reply can reach the host
+    before ed_rx returns; release the received slot before sending any reply.
+    Copy first so a new incoming packet cannot overwrite this command. */
+ if(length>sizeof copy){ota_frame_done();return;}
+ memcpy(copy,frame,length);ota_frame_done();ed_rx(copy+5u,(unsigned)(length-5u));
+}
