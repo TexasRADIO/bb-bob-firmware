@@ -1,0 +1,85 @@
+--- a/public/bb-bob/install/install-plan.mjs
++++ b/public/bb-bob/install/install-plan.mjs
+@@ -5,7 +5,7 @@
+ } from "./upstream/formats.js";
+ import { CHIP_KEY, FM1, analyse, planRestore } from "./upstream/unit.js";
+ 
+-const bankRanges = [[0xa0000, 0xb4000], [0xe8000, 0xfc000]];
++const bankRanges = [[0xa0000, 0xb4000], [0xb4000, 0xdc000], [0xe8000, 0xfc000]];
+ const installRanges = [[BOOT_AREA, 0x93000], ...bankRanges];
+ const factoryStart = 0xff000;
+ // The locked app's ota_boot_cleanup erases [0xe0000, 0xe5000) if
+@@ -13,8 +13,9 @@
+ const bootCleanupHeaders = [[0xe0000, 0xe0004], [0xe4f00, 0xe4f08]];
+ const bootCleanupRange = [0xe0000, 0xe5000];
+ const locked = [
+-  "2fa6c17698db641bbc10a4cda94243ccb17197bbdcd5c355bbb20718da2a0931",
++  "4b0e21dd877df5ad0acb3bb7113fa12b6082e8d171c468264eedf320793bdb79",
+   "37cef61ad3d458bfdcfddced93dea3bb41bc530dde6d49067fd35cea8320e4de",
++  "7faccb9dc07358cc1fbdf3e0add3616af4402b30cdd51e05be35749dce0729a7",
+   "05a66dee28cdc3d4ba4e5696236ee069b4473695803dd0d775e0224bb7c09403",
+ ];
+ const equal = (a, b) => a.length === b.length && a.every((byte, i) => byte === b[i]);
+@@ -77,13 +78,13 @@
+     session.flash.subarray(start, end).some((byte) => byte !== 0xff));
+   requireCondition(!cleanup || allowStartupCleanup,
+   "BB-BOB's startup cleanup would erase data on this unit. No firmware was written.");
+-  requireCondition(banks.length === 2 &&
++  requireCondition(banks.length === 3 &&
+     banks.every((bank, i) => bank.length === bankRanges[i][1] - bankRanges[i][0]) &&
+     (await Promise.all([app, ...banks].map(sha256Hex))).every((digest, i) => digest === locked[i]),
+   "BB-BOB's firmware or bank hash does not match the release.");
+   const pkg = parsePackage(app);
+   const image = packageFlash(pkg);
+-  requireCondition(pkg.identity === "FM-1_92361037" && image.length === FLASH_SIZE,
++  requireCondition(pkg.identity === "FM-1_92361044" && image.length === FLASH_SIZE,
+     "BB-BOB's application does not fit the release flash window.");
+   // The complete release carries empty space between its app and banks.
+   // Preserve the owner's data there rather than copying those filler bytes.
+--- a/public/bb-bob/install/direct-session.mjs
++++ b/public/bb-bob/install/direct-session.mjs
+@@ -4,8 +4,8 @@
+ import { execute, identifyRuntime, probe } from "./session.mjs";
+ 
+ const stock = ["FM-1_015", "FM-1_016"];
+-const custom = ["FM-1_92210003", "FM-1_92200105", "FM-1_92200200", "FM-1_92200201", "FM-1_92200202", "FM-1_92200203", "FM-1_92361036", "FM-1_92361037"];
+-const bob = "FM-1_92361037";
++const custom = ["FM-1_92210003", "FM-1_92200105", "FM-1_92200200", "FM-1_92200201", "FM-1_92200202", "FM-1_92200203", "FM-1_92361036", "FM-1_92361037", "FM-1_92361044"];
++const bob = "FM-1_92361044";
+ const helpers = {
+   "stage-fm1.fwsc": "8661314ea47576ce005a4a7a4f57d088ee59c30041da32f4b9c2e542b68c7456",
+   "stage-fm1-listed.fwsc": "2b1c877a944baddbfdd8a2c63567be69867ef7eb2fd9c7acad44a827a46f7abd",
+@@ -43,7 +43,7 @@
+ 
+ export async function directInstall({ access, readAsset, persist, onStage, onBackup, onWrite, traceRestart }) {
+   const originalIdentity = await identifyRuntime(access);
+-  const assets = await Promise.all(["BB-BOB-r37-editor-hub.fwsc", "timbres.bank", "art.bank"].map(readAsset));
++  const assets = await Promise.all(["BB-BOB-r44-ram-audio-candidate.fwsc", "timbres.bank", "voice.bank", "art.bank"].map(readAsset));
+   const helper = await startBrowserHelper(access, originalIdentity, readAsset, onStage);
+   let transferring = false;
+   try {
+--- a/public/bb-bob/install/index.html
++++ b/public/bb-bob/install/index.html
+@@ -11,7 +11,7 @@
+ </style>
+ <header class="masthead"><a href="../about/">BIG BEAT STUDIO</a><span>FM-1 · INSTALLER</span></header>
+ <main class="guide">
+-  <p class="eyebrow">R37 · Dance Hall and editor · Windows · macOS · Linux</p>
++  <p class="eyebrow">R44 private installer study · Windows · macOS · Linux</p>
+   <h1>Install BB-BOB</h1>
+   <p>Use desktop Chrome or Edge. Connect one FM-1 over USB and allow MIDI access when the browser asks. The installer handles the firmware, sounds and artwork together.</p>
+   <p>Keep the backup to restore your previous firmware. The browser stages a small helper in the FM-1’s update area before taking the backup, so the backup does not contain the prior contents of that update area.</p>
+--- a/scripts/verify-bb-bob-installer-identity.mjs
++++ b/scripts/verify-bb-bob-installer-identity.mjs
+@@ -2,9 +2,9 @@
+ import { createHash } from "node:crypto";
+ import { parsePackage } from "../public/bb-bob/install/upstream/formats.js";
+ 
+-const packageName = "BB-BOB-r37-editor-hub.fwsc";
++const packageName = "BB-BOB-r44-ram-audio-candidate.fwsc";
+ const packagePath = `install/files/${packageName}`;
+-const bankPaths = ["install/files/timbres.bank", "install/files/art.bank"];
++const bankPaths = ["install/files/timbres.bank", "install/files/voice.bank", "install/files/art.bank"];
+ 
+ export function verifyInstallerIdentity(manifest, files) {
+   const identity = manifest.browser_identity;
