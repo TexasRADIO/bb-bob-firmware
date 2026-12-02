@@ -97,11 +97,14 @@ static void ed_rx(const uint8_t *data,unsigned length){
 static void bob_editor_init(void){memset(&editor,0,sizeof editor);editor.revision=1;}
 static void bob_editor_service(void){
  const uint8_t *frame;uint32_t length;uint8_t copy[32];
- if(!ota_frame_get(&frame,&length)||length<8u||frame[0]!=BB_ED_MFR_0||frame[1]!=BB_ED_MFR_1||
+ if(!ota_frame_get(&frame,&length)||length<5u||frame[0]!=BB_ED_MFR_0||frame[1]!=BB_ED_MFR_1||
     frame[2]!=BB_ED_MFR_2||frame[3]!=BB_ED_DEVICE||frame[4]!=BB_ED_FAMILY)return;
- /* The USB parser has one pending SysEx slot. A reply can reach the host
-    before ed_rx returns; release the received slot before sending any reply.
-    Copy first so a new incoming packet cannot overwrite this command. */
+ /* A truncated editor frame must release the shared input slot. Otherwise
+    the OTA service deliberately leaves it for us and every later frame stalls. */
+ if(length<8u){ota_frame_done();return;}
+ /* A reply can reach the host before ed_rx returns. Release the received
+    slot before sending any reply. Copy first so a new incoming packet cannot
+    overwrite this command. */
  if(length>sizeof copy){ota_frame_done();return;}
  memcpy(copy,frame,length);ota_frame_done();ed_rx(copy+5u,(unsigned)(length-5u));
 }

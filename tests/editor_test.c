@@ -70,6 +70,10 @@ int main(void){
  editor.tx_open=1;{const uint8_t cue[]={SWP_CUE_FILL};receive(BB_ED_MSG_CUE,22,cue,1);assert(sent[0][6]==BB_ED_MSG_REJECT&&cue_count==SWP_CUE_COUNT);}editor.tx_open=0;
  editor.connected=0;{const uint8_t cue[]={SWP_CUE_FILL};receive(BB_ED_MSG_CUE,23,cue,1);assert(sent[0][6]==BB_ED_MSG_REJECT&&cue_count==SWP_CUE_COUNT);}editor.connected=1;
  fail_send=1;receive(BB_ED_MSG_PING,24,0,0);assert(sent_count==0&&editor.reply_len==0);fail_send=0;
+ {const uint8_t short_editor[]={0,0x22,0x24,0x35,0x05,BB_ED_MSG_PING,0};
+  memcpy(incoming,short_editor,sizeof short_editor);incoming_length=sizeof short_editor;pending=1;
+  sent_count=0;bob_editor_service();assert(pending==0&&sent_count==0);
+  receive(BB_ED_MSG_PING,25,0,0);assert(pending==0&&sent_count==1&&sent[0][6]==BB_ED_MSG_PONG);}
  {const uint8_t foreign[]={0x7d,0x42,0x42,1};memcpy(incoming,foreign,sizeof foreign);incoming_length=sizeof foreign;pending=1;bob_editor_service();assert(pending==1);}
  return 0;
 }
