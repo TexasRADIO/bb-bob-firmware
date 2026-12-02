@@ -36,7 +36,7 @@ The attached `BB-BOB-PLAN.md` is a research brief. These statuses describe this 
 | ID | Status in BB-BOB | Basis / next check |
 | --- | --- | --- |
 | F01 | Present for known chips; persistence separate | `fm1_flash_id.h` admits two exact IDs and host tests reject unknown IDs. Keeps are volatile, so no save/power-cycle claim. |
-| F02 | Investigate | R44 booted and displayed on the test unit; newer-panel register completeness needs a hardware comparison on both panel variants. |
+| F02 | Investigate | R44 booted on the test unit, but this run did not visually compare panel variants or their register initialization. |
 | F03 | Not applicable to current USB audio input | `FELUCCA_UAC=0`; this is a MIDI/CDC application, not a USB audio input product. |
 | F04 | Not applicable to performed notes | Incoming MIDI is drained and counted, not routed to the band as played notes. If MIDI play is added, note-off priority becomes mandatory. |
 | F05 | Investigate | Existing audio/host tests cover normal renders; the shared brief's NaN, table-edge and maximum-sum probes have not been reproduced for this engine. |
