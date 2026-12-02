@@ -93,6 +93,29 @@ int main(void){
   const uint8_t extra[]={0};const uint8_t playing=band.playing;
   receive(BB_ED_MSG_PLAY,32,extra,sizeof extra);
   assert(sent_count==1&&sent[0][6]==BB_ED_MSG_REJECT&&band.playing==playing);}
+ { /* COMMIT may apply even when its ACK is lost. Retrying the exact frame
+      must replay that ACK without applying the action twice. */
+  const uint32_t revision=editor.revision;
+  const uint8_t begin[]={0,0,0,0,7,0,77};
+  const uint8_t set[]={7,0,(uint8_t)(ED_SWING>>7),(uint8_t)(ED_SWING&127u),0,58};
+  const uint8_t commit[]={0,77};
+  fail_send=1;receive(BB_ED_MSG_TX_BEGIN,40,begin,sizeof begin);fail_send=0;
+  assert(sent_count==0&&editor.tx_open);
+  receive(BB_ED_MSG_TX_BEGIN,40,begin,sizeof begin);
+  assert(sent_count==1&&sent[0][6]==BB_ED_MSG_ACK&&editor.tx_open);
+  fail_send=1;receive(BB_ED_MSG_SET,41,set,sizeof set);fail_send=0;
+  assert(sent_count==0&&editor.staged_valid);
+  receive(BB_ED_MSG_SET,41,set,sizeof set);
+  assert(sent_count==1&&sent[0][6]==BB_ED_MSG_APPLIED&&editor.staged_valid);
+  fail_send=1;receive(BB_ED_MSG_TX_COMMIT,42,commit,sizeof commit);fail_send=0;
+  assert(sent_count==0&&editor.revision==revision+1u&&!editor.tx_open&&band.swing==58);
+  receive(BB_ED_MSG_SETTLE,43,0,0);assert(sent_count==1&&sent[0][6]==BB_ED_MSG_SETTLE_REPLY);
+  receive(BB_ED_MSG_TX_COMMIT,42,commit,sizeof commit);
+  assert(sent_count==1&&sent[0][6]==BB_ED_MSG_ACK&&sent[0][9]==BB_ED_RESULT_QUEUED);
+  assert(editor.revision==revision+1u&&band.swing==58);
+  receive(BB_ED_MSG_HELLO,44,(const uint8_t[]){0},1);
+  assert(!editor.replay_valid&&sent_count==1&&sent[0][6]==BB_ED_MSG_HELLO_REPLY);
+ }
  {const uint8_t foreign[]={0x7d,0x42,0x42,1};memcpy(incoming,foreign,sizeof foreign);incoming_length=sizeof foreign;pending=1;bob_editor_service();assert(pending==1);}
  return 0;
 }

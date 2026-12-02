@@ -1,0 +1,13 @@
+{
+  "schema": "bb-bob-full-install-app-package/v1",
+  "file": "BB-BOB-r46-app-base.fwsc",
+  "bytes": 610213,
+  "sha256": "4fa5e6ea5cd5c2dc52675a470e64c59b72d47879b116ee37d8047ddbd94f53c4",
+  "app_bytes": 567568,
+  "app_sha256": "a7101ec61b7f2234f798844bec36febe96da54a0ad097c8357bf80423ffd8d59",
+  "product": "FM-1_92361046",
+  "display": "BB-BOB R46",
+  "loader_sha256": "08f51572507d23f812fc027e9c56edf1d8a26ab38f970afcb441f636575bb938",
+  "device_contacted": false,
+  "banks_in_fwsc": false
+}

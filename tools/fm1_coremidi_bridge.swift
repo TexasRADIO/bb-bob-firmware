@@ -89,6 +89,7 @@ while let line = readLine() {
         FileHandle.standardError.write(Data("MIDI_SEND_ERROR \(status)\n".utf8))
         break
     }
+    FileHandle.standardOutput.write(Data("T\n".utf8))
 }
 MIDIPortDisconnectSource(input, srcs[0])
 MIDIPortDispose(input)

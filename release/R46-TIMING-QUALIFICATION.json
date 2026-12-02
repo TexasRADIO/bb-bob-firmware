@@ -1,0 +1,2344 @@
+{
+  "started": 1796237735.908455,
+  "identity_expected": "FM-1_92361046",
+  "pace_ms": 0.0,
+  "editor_retries": 2,
+  "events": [
+    {
+      "at": 1796237738.20281,
+      "name": "boot",
+      "identity": "FM-1_92361046",
+      "app_identity": "BB-BOB R46 FM-1_92361046 APP A7101EC61B7F2234F798844BEC36FEBE96DA54A0AD097C8357BF80423FFD8D59 PLAY RET FM-1_92361046",
+      "telemetry": {
+        "uptime_ms": 120453,
+        "halves": 41185,
+        "peak_ticks": 7598,
+        "over_budget": 0,
+        "dma_misses": 0,
+        "entry_peak": 69667,
+        "mask_peak": 156,
+        "user_stack": 1188,
+        "irq_stack": 336,
+        "usb_resets": 1,
+        "usb_rx": 1859,
+        "usb_tx": 1836,
+        "usb_state": 3,
+        "boot": 16777216,
+        "playing": 0,
+        "master": 0,
+        "midi_usb_in": 0,
+        "midi_trs_in": 0,
+        "midi_drops": 0,
+        "epoch": 0,
+        "epoch_ms": 0
+      },
+      "ingress": {
+        "completed": 1858,
+        "dropped": 0,
+        "overlong": 0,
+        "queued": 0
+      }
+    },
+    {
+      "at": 1796237738.2600589,
+      "name": "editor_hello",
+      "reply": "f000222435050200010005002e04123d04317045003f00000000f7",
+      "settle": {
+        "revision": 601,
+        "open": 0
+      }
+    },
+    {
+      "at": 1796237738.26241,
+      "name": "snapshot",
+      "first_chunk": "f00022243505110003000000010000000259010003020778380900040000000000200005010001320200210001003f22000a00001800321c00460101010e01666a15f7"
+    },
+    {
+      "at": 1796237738.3176682,
+      "name": "editor_result",
+      "completed": 0,
+      "ingress_before": {
+        "completed": 1862,
+        "dropped": 0,
+        "overlong": 0,
+        "queued": 0
+      },
+      "ingress_after": {
+        "completed": 1863,
+        "dropped": 0,
+        "overlong": 0,
+        "queued": 0
+      },
+      "error": null
+    },
+    {
+      "at": 1796237768.3537972,
+      "name": "timing_sample",
+      "mode": "then",
+      "elapsed": 30.0,
+      "telemetry": {
+        "uptime_ms": 150604,
+        "halves": 10343,
+        "peak_ticks": 53066,
+        "over_budget": 0,
+        "dma_misses": 0,
+        "entry_peak": 69667,
+        "mask_peak": 139,
+        "user_stack": 1188,
+        "irq_stack": 784,
+        "usb_resets": 1,
+        "usb_rx": 1878,
+        "usb_tx": 1858,
+        "usb_state": 3,
+        "boot": 16777216,
+        "playing": 1,
+        "master": 0,
+        "midi_usb_in": 0,
+        "midi_trs_in": 0,
+        "midi_drops": 0,
+        "epoch": 1,
+        "epoch_ms": 120594
+      }
+    },
+    {
+      "at": 1796237798.363474,
+      "name": "timing_sample",
+      "mode": "then",
+      "elapsed": 60.0,
+      "telemetry": {
+        "uptime_ms": 180617,
+        "halves": 20688,
+        "peak_ticks": 53066,
+        "over_budget": 0,
+        "dma_misses": 0,
+        "entry_peak": 69667,
+        "mask_peak": 146,
+        "user_stack": 1188,
+        "irq_stack": 784,
+        "usb_resets": 1,
+        "usb_rx": 1879,
+        "usb_tx": 1861,
+        "usb_state": 3,
+        "boot": 16777216,
+        "playing": 1,
+        "master": 0,
+        "midi_usb_in": 0,
+        "midi_trs_in": 0,
+        "midi_drops": 0,
+        "epoch": 1,
+        "epoch_ms": 120594
+      }
+    },
+    {
+      "at": 1796237828.376553,
+      "name": "timing_sample",
+      "mode": "then",
+      "elapsed": 90.0,
+      "telemetry": {
+        "uptime_ms": 210632,
+        "halves": 31033,
+        "peak_ticks": 53066,
+        "over_budget": 0,
+        "dma_misses": 0,
+        "entry_peak": 69667,
+        "mask_peak": 152,
+        "user_stack": 1188,
+        "irq_stack": 784,
+        "usb_resets": 1,
+        "usb_rx": 1880,
+        "usb_tx": 1864,
+        "usb_state": 3,
+        "boot": 16777216,
+        "playing": 1,
+        "master": 0,
+        "midi_usb_in": 0,
+        "midi_trs_in": 0,
+        "midi_drops": 0,
+        "epoch": 1,
+        "epoch_ms": 120594
+      }
+    },
+    {
+      "at": 1796237858.3921988,
+      "name": "timing_sample",
+      "mode": "then",
+      "elapsed": 120.0,
+      "telemetry": {
+        "uptime_ms": 240649,
+        "halves": 41379,
+        "peak_ticks": 53066,
+        "over_budget": 0,
+        "dma_misses": 0,
+        "entry_peak": 69667,
+        "mask_peak": 152,
+        "user_stack": 1188,
+        "irq_stack": 796,
+        "usb_resets": 1,
+        "usb_rx": 1881,
+        "usb_tx": 1867,
+        "usb_state": 3,
+        "boot": 16777216,
+        "playing": 1,
+        "master": 0,
+        "midi_usb_in": 0,
+        "midi_trs_in": 0,
+        "midi_drops": 0,
+        "epoch": 1,
+        "epoch_ms": 120594
+      }
+    },
+    {
+      "at": 1796237888.460416,
+      "name": "timing_sample",
+      "mode": "then",
+      "elapsed": 150.1,
+      "telemetry": {
+        "uptime_ms": 270719,
+        "halves": 51743,
+        "peak_ticks": 56147,
+        "over_budget": 0,
+        "dma_misses": 0,
+        "entry_peak": 69669,
+        "mask_peak": 152,
+        "user_stack": 1188,
+        "irq_stack": 796,
+        "usb_resets": 1,
+        "usb_rx": 1882,
+        "usb_tx": 1870,
+        "usb_state": 3,
+        "boot": 16777216,
+        "playing": 1,
+        "master": 0,
+        "midi_usb_in": 0,
+        "midi_trs_in": 0,
+        "midi_drops": 0,
+        "epoch": 1,
+        "epoch_ms": 120594
+      }
+    },
+    {
+      "at": 1796237918.3541172,
+      "name": "timing_sample",
+      "mode": "then",
+      "elapsed": 180.0,
+      "telemetry": {
+        "uptime_ms": 300615,
+        "halves": 62048,
+        "peak_ticks": 56147,
+        "over_budget": 0,
+        "dma_misses": 0,
+        "entry_peak": 69681,
+        "mask_peak": 152,
+        "user_stack": 1188,
+        "irq_stack": 796,
+        "usb_resets": 1,
+        "usb_rx": 1883,
+        "usb_tx": 1873,
+        "usb_state": 3,
+        "boot": 16777216,
+        "playing": 0,
+        "master": 0,
+        "midi_usb_in": 0,
+        "midi_trs_in": 0,
+        "midi_drops": 0,
+        "epoch": 1,
+        "epoch_ms": 120594
+      }
+    },
+    {
+      "at": 1796237920.3635788,
+      "name": "timing_window",
+      "mode": "then",
+      "song": 2,
+      "samples": [
+        {
+          "uptime_ms": 150604,
+          "halves": 10343,
+          "peak_ticks": 53066,
+          "over_budget": 0,
+          "dma_misses": 0,
+          "entry_peak": 69667,
+          "mask_peak": 139,
+          "user_stack": 1188,
+          "irq_stack": 784,
+          "usb_resets": 1,
+          "usb_rx": 1878,
+          "usb_tx": 1858,
+          "usb_state": 3,
+          "boot": 16777216,
+          "playing": 1,
+          "master": 0,
+          "midi_usb_in": 0,
+          "midi_trs_in": 0,
+          "midi_drops": 0,
+          "epoch": 1,
+          "epoch_ms": 120594
+        },
+        {
+          "uptime_ms": 180617,
+          "halves": 20688,
+          "peak_ticks": 53066,
+          "over_budget": 0,
+          "dma_misses": 0,
+          "entry_peak": 69667,
+          "mask_peak": 146,
+          "user_stack": 1188,
+          "irq_stack": 784,
+          "usb_resets": 1,
+          "usb_rx": 1879,
+          "usb_tx": 1861,
+          "usb_state": 3,
+          "boot": 16777216,
+          "playing": 1,
+          "master": 0,
+          "midi_usb_in": 0,
+          "midi_trs_in": 0,
+          "midi_drops": 0,
+          "epoch": 1,
+          "epoch_ms": 120594
+        },
+        {
+          "uptime_ms": 210632,
+          "halves": 31033,
+          "peak_ticks": 53066,
+          "over_budget": 0,
+          "dma_misses": 0,
+          "entry_peak": 69667,
+          "mask_peak": 152,
+          "user_stack": 1188,
+          "irq_stack": 784,
+          "usb_resets": 1,
+          "usb_rx": 1880,
+          "usb_tx": 1864,
+          "usb_state": 3,
+          "boot": 16777216,
+          "playing": 1,
+          "master": 0,
+          "midi_usb_in": 0,
+          "midi_trs_in": 0,
+          "midi_drops": 0,
+          "epoch": 1,
+          "epoch_ms": 120594
+        },
+        {
+          "uptime_ms": 240649,
+          "halves": 41379,
+          "peak_ticks": 53066,
+          "over_budget": 0,
+          "dma_misses": 0,
+          "entry_peak": 69667,
+          "mask_peak": 152,
+          "user_stack": 1188,
+          "irq_stack": 796,
+          "usb_resets": 1,
+          "usb_rx": 1881,
+          "usb_tx": 1867,
+          "usb_state": 3,
+          "boot": 16777216,
+          "playing": 1,
+          "master": 0,
+          "midi_usb_in": 0,
+          "midi_trs_in": 0,
+          "midi_drops": 0,
+          "epoch": 1,
+          "epoch_ms": 120594
+        },
+        {
+          "uptime_ms": 270719,
+          "halves": 51743,
+          "peak_ticks": 56147,
+          "over_budget": 0,
+          "dma_misses": 0,
+          "entry_peak": 69669,
+          "mask_peak": 152,
+          "user_stack": 1188,
+          "irq_stack": 796,
+          "usb_resets": 1,
+          "usb_rx": 1882,
+          "usb_tx": 1870,
+          "usb_state": 3,
+          "boot": 16777216,
+          "playing": 1,
+          "master": 0,
+          "midi_usb_in": 0,
+          "midi_trs_in": 0,
+          "midi_drops": 0,
+          "epoch": 1,
+          "epoch_ms": 120594
+        },
+        {
+          "uptime_ms": 300615,
+          "halves": 62048,
+          "peak_ticks": 56147,
+          "over_budget": 0,
+          "dma_misses": 0,
+          "entry_peak": 69681,
+          "mask_peak": 152,
+          "user_stack": 1188,
+          "irq_stack": 796,
+          "usb_resets": 1,
+          "usb_rx": 1883,
+          "usb_tx": 1873,
+          "usb_state": 3,
+          "boot": 16777216,
+          "playing": 0,
+          "master": 0,
+          "midi_usb_in": 0,
+          "midi_trs_in": 0,
+          "midi_drops": 0,
+          "epoch": 1,
+          "epoch_ms": 120594
+        }
+      ],
+      "final": {
+        "uptime_ms": 302625,
+        "halves": 62740,
+        "peak_ticks": 56147,
+        "over_budget": 0,
+        "dma_misses": 0,
+        "entry_peak": 69681,
+        "mask_peak": 152,
+        "user_stack": 1188,
+        "irq_stack": 796,
+        "usb_resets": 1,
+        "usb_rx": 1887,
+        "usb_tx": 1878,
+        "usb_state": 3,
+        "boot": 16777216,
+        "playing": 0,
+        "master": 0,
+        "midi_usb_in": 0,
+        "midi_trs_in": 0,
+        "midi_drops": 0,
+        "epoch": 1,
+        "epoch_ms": 120594
+      }
+    },
+    {
+      "at": 1796237950.443357,
+      "name": "timing_sample",
+      "mode": "now",
+      "elapsed": 30.1,
+      "telemetry": {
+        "uptime_ms": 332705,
+        "halves": 10360,
+        "peak_ticks": 42307,
+        "over_budget": 0,
+        "dma_misses": 0,
+        "entry_peak": 69701,
+        "mask_peak": 156,
+        "user_stack": 1188,
+        "irq_stack": 796,
+        "usb_resets": 1,
+        "usb_rx": 1900,
+        "usb_tx": 1893,
+        "usb_state": 3,
+        "boot": 16777216,
+        "playing": 1,
+        "master": 0,
+        "midi_usb_in": 0,
+        "midi_trs_in": 0,
+        "midi_drops": 0,
+        "epoch": 2,
+        "epoch_ms": 302647
+      }
+    },
+    {
+      "at": 1796237980.519957,
+      "name": "timing_sample",
+      "mode": "now",
+      "elapsed": 60.1,
+      "telemetry": {
+        "uptime_ms": 362783,
+        "halves": 20727,
+        "peak_ticks": 42342,
+        "over_budget": 0,
+        "dma_misses": 0,
+        "entry_peak": 69701,
+        "mask_peak": 164,
+        "user_stack": 1188,
+        "irq_stack": 796,
+        "usb_resets": 1,
+        "usb_rx": 1901,
+        "usb_tx": 1896,
+        "usb_state": 3,
+        "boot": 16777216,
+        "playing": 1,
+        "master": 0,
+        "midi_usb_in": 0,
+        "midi_trs_in": 0,
+        "midi_drops": 0,
+        "epoch": 2,
+        "epoch_ms": 302647
+      }
+    },
+    {
+      "at": 1796238010.5454998,
+      "name": "timing_sample",
+      "mode": "now",
+      "elapsed": 90.2,
+      "telemetry": {
+        "uptime_ms": 392812,
+        "halves": 31077,
+        "peak_ticks": 42342,
+        "over_budget": 0,
+        "dma_misses": 0,
+        "entry_peak": 69701,
+        "mask_peak": 182,
+        "user_stack": 1188,
+        "irq_stack": 796,
+        "usb_resets": 1,
+        "usb_rx": 1902,
+        "usb_tx": 1899,
+        "usb_state": 3,
+        "boot": 16777216,
+        "playing": 1,
+        "master": 0,
+        "midi_usb_in": 0,
+        "midi_trs_in": 0,
+        "midi_drops": 0,
+        "epoch": 2,
+        "epoch_ms": 302647
+      }
+    },
+    {
+      "at": 1796238040.609313,
+      "name": "timing_sample",
+      "mode": "now",
+      "elapsed": 120.2,
+      "telemetry": {
+        "uptime_ms": 422876,
+        "halves": 41439,
+        "peak_ticks": 42342,
+        "over_budget": 0,
+        "dma_misses": 0,
+        "entry_peak": 69701,
+        "mask_peak": 182,
+        "user_stack": 1188,
+        "irq_stack": 796,
+        "usb_resets": 1,
+        "usb_rx": 1903,
+        "usb_tx": 1902,
+        "usb_state": 3,
+        "boot": 16777216,
+        "playing": 1,
+        "master": 0,
+        "midi_usb_in": 0,
+        "midi_trs_in": 0,
+        "midi_drops": 0,
+        "epoch": 2,
+        "epoch_ms": 302647
+      }
+    },
+    {
+      "at": 1796238070.683682,
+      "name": "timing_sample",
+      "mode": "now",
+      "elapsed": 150.3,
+      "telemetry": {
+        "uptime_ms": 452951,
+        "halves": 51805,
+        "peak_ticks": 42342,
+        "over_budget": 0,
+        "dma_misses": 0,
+        "entry_peak": 69701,
+        "mask_peak": 182,
+        "user_stack": 1188,
+        "irq_stack": 796,
+        "usb_resets": 1,
+        "usb_rx": 1904,
+        "usb_tx": 1905,
+        "usb_state": 3,
+        "boot": 16777216,
+        "playing": 1,
+        "master": 0,
+        "midi_usb_in": 0,
+        "midi_trs_in": 0,
+        "midi_drops": 0,
+        "epoch": 2,
+        "epoch_ms": 302647
+      }
+    },
+    {
+      "at": 1796238100.399677,
+      "name": "timing_sample",
+      "mode": "now",
+      "elapsed": 180.0,
+      "telemetry": {
+        "uptime_ms": 482670,
+        "halves": 62048,
+        "peak_ticks": 45756,
+        "over_budget": 0,
+        "dma_misses": 0,
+        "entry_peak": 69701,
+        "mask_peak": 182,
+        "user_stack": 1188,
+        "irq_stack": 796,
+        "usb_resets": 1,
+        "usb_rx": 1905,
+        "usb_tx": 1908,
+        "usb_state": 3,
+        "boot": 16777216,
+        "playing": 0,
+        "master": 0,
+        "midi_usb_in": 0,
+        "midi_trs_in": 0,
+        "midi_drops": 0,
+        "epoch": 2,
+        "epoch_ms": 302647
+      }
+    },
+    {
+      "at": 1796238100.40759,
+      "name": "timing_window",
+      "mode": "now",
+      "song": 2,
+      "samples": [
+        {
+          "uptime_ms": 332705,
+          "halves": 10360,
+          "peak_ticks": 42307,
+          "over_budget": 0,
+          "dma_misses": 0,
+          "entry_peak": 69701,
+          "mask_peak": 156,
+          "user_stack": 1188,
+          "irq_stack": 796,
+          "usb_resets": 1,
+          "usb_rx": 1900,
+          "usb_tx": 1893,
+          "usb_state": 3,
+          "boot": 16777216,
+          "playing": 1,
+          "master": 0,
+          "midi_usb_in": 0,
+          "midi_trs_in": 0,
+          "midi_drops": 0,
+          "epoch": 2,
+          "epoch_ms": 302647
+        },
+        {
+          "uptime_ms": 362783,
+          "halves": 20727,
+          "peak_ticks": 42342,
+          "over_budget": 0,
+          "dma_misses": 0,
+          "entry_peak": 69701,
+          "mask_peak": 164,
+          "user_stack": 1188,
+          "irq_stack": 796,
+          "usb_resets": 1,
+          "usb_rx": 1901,
+          "usb_tx": 1896,
+          "usb_state": 3,
+          "boot": 16777216,
+          "playing": 1,
+          "master": 0,
+          "midi_usb_in": 0,
+          "midi_trs_in": 0,
+          "midi_drops": 0,
+          "epoch": 2,
+          "epoch_ms": 302647
+        },
+        {
+          "uptime_ms": 392812,
+          "halves": 31077,
+          "peak_ticks": 42342,
+          "over_budget": 0,
+          "dma_misses": 0,
+          "entry_peak": 69701,
+          "mask_peak": 182,
+          "user_stack": 1188,
+          "irq_stack": 796,
+          "usb_resets": 1,
+          "usb_rx": 1902,
+          "usb_tx": 1899,
+          "usb_state": 3,
+          "boot": 16777216,
+          "playing": 1,
+          "master": 0,
+          "midi_usb_in": 0,
+          "midi_trs_in": 0,
+          "midi_drops": 0,
+          "epoch": 2,
+          "epoch_ms": 302647
+        },
+        {
+          "uptime_ms": 422876,
+          "halves": 41439,
+          "peak_ticks": 42342,
+          "over_budget": 0,
+          "dma_misses": 0,
+          "entry_peak": 69701,
+          "mask_peak": 182,
+          "user_stack": 1188,
+          "irq_stack": 796,
+          "usb_resets": 1,
+          "usb_rx": 1903,
+          "usb_tx": 1902,
+          "usb_state": 3,
+          "boot": 16777216,
+          "playing": 1,
+          "master": 0,
+          "midi_usb_in": 0,
+          "midi_trs_in": 0,
+          "midi_drops": 0,
+          "epoch": 2,
+          "epoch_ms": 302647
+        },
+        {
+          "uptime_ms": 452951,
+          "halves": 51805,
+          "peak_ticks": 42342,
+          "over_budget": 0,
+          "dma_misses": 0,
+          "entry_peak": 69701,
+          "mask_peak": 182,
+          "user_stack": 1188,
+          "irq_stack": 796,
+          "usb_resets": 1,
+          "usb_rx": 1904,
+          "usb_tx": 1905,
+          "usb_state": 3,
+          "boot": 16777216,
+          "playing": 1,
+          "master": 0,
+          "midi_usb_in": 0,
+          "midi_trs_in": 0,
+          "midi_drops": 0,
+          "epoch": 2,
+          "epoch_ms": 302647
+        },
+        {
+          "uptime_ms": 482670,
+          "halves": 62048,
+          "peak_ticks": 45756,
+          "over_budget": 0,
+          "dma_misses": 0,
+          "entry_peak": 69701,
+          "mask_peak": 182,
+          "user_stack": 1188,
+          "irq_stack": 796,
+          "usb_resets": 1,
+          "usb_rx": 1905,
+          "usb_tx": 1908,
+          "usb_state": 3,
+          "boot": 16777216,
+          "playing": 0,
+          "master": 0,
+          "midi_usb_in": 0,
+          "midi_trs_in": 0,
+          "midi_drops": 0,
+          "epoch": 2,
+          "epoch_ms": 302647
+        }
+      ],
+      "final": {
+        "uptime_ms": 482678,
+        "halves": 62051,
+        "peak_ticks": 45756,
+        "over_budget": 0,
+        "dma_misses": 0,
+        "entry_peak": 69701,
+        "mask_peak": 182,
+        "user_stack": 1188,
+        "irq_stack": 796,
+        "usb_resets": 1,
+        "usb_rx": 1908,
+        "usb_tx": 1913,
+        "usb_state": 3,
+        "boot": 16777216,
+        "playing": 0,
+        "master": 0,
+        "midi_usb_in": 0,
+        "midi_trs_in": 0,
+        "midi_drops": 0,
+        "epoch": 2,
+        "epoch_ms": 302647
+      }
+    },
+    {
+      "at": 1796238132.4467862,
+      "name": "timing_sample",
+      "mode": "funk",
+      "elapsed": 30.0,
+      "telemetry": {
+        "uptime_ms": 514717,
+        "halves": 10343,
+        "peak_ticks": 41754,
+        "over_budget": 0,
+        "dma_misses": 0,
+        "entry_peak": 69705,
+        "mask_peak": 150,
+        "user_stack": 1188,
+        "irq_stack": 796,
+        "usb_resets": 1,
+        "usb_rx": 1922,
+        "usb_tx": 1928,
+        "usb_state": 3,
+        "boot": 16777216,
+        "playing": 1,
+        "master": 0,
+        "midi_usb_in": 0,
+        "midi_trs_in": 0,
+        "midi_drops": 0,
+        "epoch": 3,
+        "epoch_ms": 484708
+      }
+    },
+    {
+      "at": 1796238162.454409,
+      "name": "timing_sample",
+      "mode": "funk",
+      "elapsed": 60.0,
+      "telemetry": {
+        "uptime_ms": 544728,
+        "halves": 20687,
+        "peak_ticks": 41755,
+        "over_budget": 0,
+        "dma_misses": 0,
+        "entry_peak": 69705,
+        "mask_peak": 150,
+        "user_stack": 1188,
+        "irq_stack": 796,
+        "usb_resets": 1,
+        "usb_rx": 1923,
+        "usb_tx": 1931,
+        "usb_state": 3,
+        "boot": 16777216,
+        "playing": 1,
+        "master": 0,
+        "midi_usb_in": 0,
+        "midi_trs_in": 0,
+        "midi_drops": 0,
+        "epoch": 3,
+        "epoch_ms": 484708
+      }
+    },
+    {
+      "at": 1796238192.4875991,
+      "name": "timing_sample",
+      "mode": "funk",
+      "elapsed": 90.0,
+      "telemetry": {
+        "uptime_ms": 574763,
+        "halves": 31039,
+        "peak_ticks": 41755,
+        "over_budget": 0,
+        "dma_misses": 0,
+        "entry_peak": 69705,
+        "mask_peak": 187,
+        "user_stack": 1188,
+        "irq_stack": 796,
+        "usb_resets": 1,
+        "usb_rx": 1924,
+        "usb_tx": 1934,
+        "usb_state": 3,
+        "boot": 16777216,
+        "playing": 1,
+        "master": 0,
+        "midi_usb_in": 0,
+        "midi_trs_in": 0,
+        "midi_drops": 0,
+        "epoch": 3,
+        "epoch_ms": 484708
+      }
+    },
+    {
+      "at": 1796238222.494383,
+      "name": "timing_sample",
+      "mode": "funk",
+      "elapsed": 120.1,
+      "telemetry": {
+        "uptime_ms": 604771,
+        "halves": 41382,
+        "peak_ticks": 41755,
+        "over_budget": 0,
+        "dma_misses": 0,
+        "entry_peak": 69705,
+        "mask_peak": 196,
+        "user_stack": 1188,
+        "irq_stack": 796,
+        "usb_resets": 1,
+        "usb_rx": 1925,
+        "usb_tx": 1937,
+        "usb_state": 3,
+        "boot": 16777216,
+        "playing": 1,
+        "master": 0,
+        "midi_usb_in": 0,
+        "midi_trs_in": 0,
+        "midi_drops": 0,
+        "epoch": 3,
+        "epoch_ms": 484708
+      }
+    },
+    {
+      "at": 1796238252.567613,
+      "name": "timing_sample",
+      "mode": "funk",
+      "elapsed": 150.1,
+      "telemetry": {
+        "uptime_ms": 634845,
+        "halves": 51747,
+        "peak_ticks": 41755,
+        "over_budget": 0,
+        "dma_misses": 0,
+        "entry_peak": 69705,
+        "mask_peak": 196,
+        "user_stack": 1188,
+        "irq_stack": 796,
+        "usb_resets": 1,
+        "usb_rx": 1926,
+        "usb_tx": 1940,
+        "usb_state": 3,
+        "boot": 16777216,
+        "playing": 1,
+        "master": 0,
+        "midi_usb_in": 0,
+        "midi_trs_in": 0,
+        "midi_drops": 0,
+        "epoch": 3,
+        "epoch_ms": 484708
+      }
+    },
+    {
+      "at": 1796238282.446265,
+      "name": "timing_sample",
+      "mode": "funk",
+      "elapsed": 180.0,
+      "telemetry": {
+        "uptime_ms": 664726,
+        "halves": 62046,
+        "peak_ticks": 43809,
+        "over_budget": 0,
+        "dma_misses": 0,
+        "entry_peak": 69705,
+        "mask_peak": 196,
+        "user_stack": 1188,
+        "irq_stack": 796,
+        "usb_resets": 1,
+        "usb_rx": 1927,
+        "usb_tx": 1943,
+        "usb_state": 3,
+        "boot": 16777216,
+        "playing": 0,
+        "master": 0,
+        "midi_usb_in": 0,
+        "midi_trs_in": 0,
+        "midi_drops": 0,
+        "epoch": 3,
+        "epoch_ms": 484708
+      }
+    },
+    {
+      "at": 1796238282.4543412,
+      "name": "timing_window",
+      "mode": "funk",
+      "song": 2,
+      "samples": [
+        {
+          "uptime_ms": 514717,
+          "halves": 10343,
+          "peak_ticks": 41754,
+          "over_budget": 0,
+          "dma_misses": 0,
+          "entry_peak": 69705,
+          "mask_peak": 150,
+          "user_stack": 1188,
+          "irq_stack": 796,
+          "usb_resets": 1,
+          "usb_rx": 1922,
+          "usb_tx": 1928,
+          "usb_state": 3,
+          "boot": 16777216,
+          "playing": 1,
+          "master": 0,
+          "midi_usb_in": 0,
+          "midi_trs_in": 0,
+          "midi_drops": 0,
+          "epoch": 3,
+          "epoch_ms": 484708
+        },
+        {
+          "uptime_ms": 544728,
+          "halves": 20687,
+          "peak_ticks": 41755,
+          "over_budget": 0,
+          "dma_misses": 0,
+          "entry_peak": 69705,
+          "mask_peak": 150,
+          "user_stack": 1188,
+          "irq_stack": 796,
+          "usb_resets": 1,
+          "usb_rx": 1923,
+          "usb_tx": 1931,
+          "usb_state": 3,
+          "boot": 16777216,
+          "playing": 1,
+          "master": 0,
+          "midi_usb_in": 0,
+          "midi_trs_in": 0,
+          "midi_drops": 0,
+          "epoch": 3,
+          "epoch_ms": 484708
+        },
+        {
+          "uptime_ms": 574763,
+          "halves": 31039,
+          "peak_ticks": 41755,
+          "over_budget": 0,
+          "dma_misses": 0,
+          "entry_peak": 69705,
+          "mask_peak": 187,
+          "user_stack": 1188,
+          "irq_stack": 796,
+          "usb_resets": 1,
+          "usb_rx": 1924,
+          "usb_tx": 1934,
+          "usb_state": 3,
+          "boot": 16777216,
+          "playing": 1,
+          "master": 0,
+          "midi_usb_in": 0,
+          "midi_trs_in": 0,
+          "midi_drops": 0,
+          "epoch": 3,
+          "epoch_ms": 484708
+        },
+        {
+          "uptime_ms": 604771,
+          "halves": 41382,
+          "peak_ticks": 41755,
+          "over_budget": 0,
+          "dma_misses": 0,
+          "entry_peak": 69705,
+          "mask_peak": 196,
+          "user_stack": 1188,
+          "irq_stack": 796,
+          "usb_resets": 1,
+          "usb_rx": 1925,
+          "usb_tx": 1937,
+          "usb_state": 3,
+          "boot": 16777216,
+          "playing": 1,
+          "master": 0,
+          "midi_usb_in": 0,
+          "midi_trs_in": 0,
+          "midi_drops": 0,
+          "epoch": 3,
+          "epoch_ms": 484708
+        },
+        {
+          "uptime_ms": 634845,
+          "halves": 51747,
+          "peak_ticks": 41755,
+          "over_budget": 0,
+          "dma_misses": 0,
+          "entry_peak": 69705,
+          "mask_peak": 196,
+          "user_stack": 1188,
+          "irq_stack": 796,
+          "usb_resets": 1,
+          "usb_rx": 1926,
+          "usb_tx": 1940,
+          "usb_state": 3,
+          "boot": 16777216,
+          "playing": 1,
+          "master": 0,
+          "midi_usb_in": 0,
+          "midi_trs_in": 0,
+          "midi_drops": 0,
+          "epoch": 3,
+          "epoch_ms": 484708
+        },
+        {
+          "uptime_ms": 664726,
+          "halves": 62046,
+          "peak_ticks": 43809,
+          "over_budget": 0,
+          "dma_misses": 0,
+          "entry_peak": 69705,
+          "mask_peak": 196,
+          "user_stack": 1188,
+          "irq_stack": 796,
+          "usb_resets": 1,
+          "usb_rx": 1927,
+          "usb_tx": 1943,
+          "usb_state": 3,
+          "boot": 16777216,
+          "playing": 0,
+          "master": 0,
+          "midi_usb_in": 0,
+          "midi_trs_in": 0,
+          "midi_drops": 0,
+          "epoch": 3,
+          "epoch_ms": 484708
+        }
+      ],
+      "final": {
+        "uptime_ms": 664734,
+        "halves": 62049,
+        "peak_ticks": 43809,
+        "over_budget": 0,
+        "dma_misses": 0,
+        "entry_peak": 69705,
+        "mask_peak": 196,
+        "user_stack": 1188,
+        "irq_stack": 796,
+        "usb_resets": 1,
+        "usb_rx": 1930,
+        "usb_tx": 1948,
+        "usb_state": 3,
+        "boot": 16777216,
+        "playing": 0,
+        "master": 0,
+        "midi_usb_in": 0,
+        "midi_trs_in": 0,
+        "midi_drops": 0,
+        "epoch": 3,
+        "epoch_ms": 484708
+      }
+    },
+    {
+      "at": 1796238282.46115,
+      "name": "complete",
+      "ingress": {
+        "completed": 1929,
+        "dropped": 0,
+        "overlong": 0,
+        "queued": 0
+      },
+      "telemetry": {
+        "uptime_ms": 664741,
+        "halves": 62052,
+        "peak_ticks": 43809,
+        "over_budget": 0,
+        "dma_misses": 0,
+        "entry_peak": 69705,
+        "mask_peak": 196,
+        "user_stack": 1188,
+        "irq_stack": 796,
+        "usb_resets": 1,
+        "usb_rx": 1932,
+        "usb_tx": 1952,
+        "usb_state": 3,
+        "boot": 16777216,
+        "playing": 0,
+        "master": 0,
+        "midi_usb_in": 0,
+        "midi_trs_in": 0,
+        "midi_drops": 0,
+        "epoch": 3,
+        "epoch_ms": 484708
+      }
+    },
+    {
+      "at": 1796238282.467842,
+      "name": "final_stop",
+      "telemetry": {
+        "uptime_ms": 664747,
+        "halves": 62054,
+        "peak_ticks": 43809,
+        "over_budget": 0,
+        "dma_misses": 0,
+        "entry_peak": 69705,
+        "mask_peak": 196,
+        "user_stack": 1188,
+        "irq_stack": 796,
+        "usb_resets": 1,
+        "usb_rx": 1934,
+        "usb_tx": 1956,
+        "usb_state": 3,
+        "boot": 16777216,
+        "playing": 0,
+        "master": 0,
+        "midi_usb_in": 0,
+        "midi_trs_in": 0,
+        "midi_drops": 0,
+        "epoch": 3,
+        "epoch_ms": 484708
+      }
+    }
+  ],
+  "errors": [],
+  "wire": [
+    {
+      "direction": "send",
+      "monotonic_ns": 2329185916,
+      "hex": "f07d424202f7"
+    },
+    {
+      "direction": "bridge_accepted",
+      "monotonic_ns": 2329258583,
+      "hex": "f07d424202f7"
+    },
+    {
+      "direction": "receive",
+      "monotonic_ns": 2330680208,
+      "hex": "f07d42427f0200f7"
+    },
+    {
+      "direction": "send",
+      "monotonic_ns": 2330687375,
+      "hex": "f07d424201f7"
+    },
+    {
+      "direction": "bridge_accepted",
+      "monotonic_ns": 2330728541,
+      "hex": "f07d424201f7"
+    },
+    {
+      "direction": "receive",
+      "monotonic_ns": 2333598833,
+      "hex": "f07d42420142422d424f422052343620464d2d315f393233363130343620415050204137313031454336314237463232333446373938383434424543333646454245393644413534413041443039374338333537424638303432334646443844353920504c41592052455420464d2d315f3932333631303436f7"
+    },
+    {
+      "direction": "send",
+      "monotonic_ns": 2333611041,
+      "hex": "f07d424203f7"
+    },
+    {
+      "direction": "bridge_accepted",
+      "monotonic_ns": 2333680916,
+      "hex": "f07d424203f7"
+    },
+    {
+      "direction": "receive",
+      "monotonic_ns": 2336191500,
+      "hex": "f07d424203052d0700101c2800005c7600000000000000000000004011100200600900000024090000002a00000002000000605003000030390000400100000000000040000000000000000000000000000000000000000000000000000000000000000000f7"
+    },
+    {
+      "direction": "send",
+      "monotonic_ns": 2336268166,
+      "hex": "f07d42420ef7"
+    },
+    {
+      "direction": "bridge_accepted",
+      "monotonic_ns": 2336348625,
+      "hex": "f07d42420ef7"
+    },
+    {
+      "direction": "receive",
+      "monotonic_ns": 2337863541,
+      "hex": "f07d42420e420e0000000000000000000000000000000000f7"
+    },
+    {
+      "direction": "send",
+      "monotonic_ns": 2338292000,
+      "hex": "f0002224350501000100f7"
+    },
+    {
+      "direction": "bridge_accepted",
+      "monotonic_ns": 2338328083,
+      "hex": "f0002224350501000100f7"
+    },
+    {
+      "direction": "receive",
+      "monotonic_ns": 2339314583,
+      "hex": "f000222435050200010005002e04123d04317045003f00000000f7"
+    },
+    {
+      "direction": "send",
+      "monotonic_ns": 2393725916,
+      "hex": "f00022243505730002f7"
+    },
+    {
+      "direction": "bridge_accepted",
+      "monotonic_ns": 2393864166,
+      "hex": "f00022243505730002f7"
+    },
+    {
+      "direction": "receive",
+      "monotonic_ns": 2395123000,
+      "hex": "f00022243505740002000000045900f7"
+    },
+    {
+      "direction": "send",
+      "monotonic_ns": 2395507375,
+      "hex": "f00022243505100003f7"
+    },
+    {
+      "direction": "bridge_accepted",
+      "monotonic_ns": 2395615250,
+      "hex": "f00022243505100003f7"
+    },
+    {
+      "direction": "receive",
+      "monotonic_ns": 2397471791,
+      "hex": "f00022243505110003000000010000000259010003020778380900040000000000200005010001320200210001003f22000a00001800321c00460101010e01666a15f7"
+    },
+    {
+      "direction": "send",
+      "monotonic_ns": 2449395291,
+      "hex": "f07d42420ef7"
+    },
+    {
+      "direction": "bridge_accepted",
+      "monotonic_ns": 2449543958,
+      "hex": "f07d42420ef7"
+    },
+    {
+      "direction": "receive",
+      "monotonic_ns": 2449551500,
+      "hex": "f00022243505120003f7"
+    },
+    {
+      "direction": "receive",
+      "monotonic_ns": 2451178208,
+      "hex": "f07d42420e460e0000000000000000000000000000000000f7"
+    },
+    {
+      "direction": "send",
+      "monotonic_ns": 2451227916,
+      "hex": "f07d42420ef7"
+    },
+    {
+      "direction": "bridge_accepted",
+      "monotonic_ns": 2451347875,
+      "hex": "f07d42420ef7"
+    },
+    {
+      "direction": "receive",
+      "monotonic_ns": 2452721541,
+      "hex": "f07d42420e470e0000000000000000000000000000000000f7"
+    },
+    {
+      "direction": "send",
+      "monotonic_ns": 2453155958,
+      "hex": "f07d424202f7"
+    },
+    {
+      "direction": "bridge_accepted",
+      "monotonic_ns": 2453280041,
+      "hex": "f07d424202f7"
+    },
+    {
+      "direction": "receive",
+      "monotonic_ns": 2454263083,
+      "hex": "f07d42427f0200f7"
+    },
+    {
+      "direction": "send",
+      "monotonic_ns": 2454271500,
+      "hex": "f0002224350520000400000000200768f7"
+    },
+    {
+      "direction": "bridge_accepted",
+      "monotonic_ns": 2454309875,
+      "hex": "f0002224350520000400000000200768f7"
+    },
+    {
+      "direction": "receive",
+      "monotonic_ns": 2455251875,
+      "hex": "f0002224350530000400f7"
+    },
+    {
+      "direction": "send",
+      "monotonic_ns": 2455257500,
+      "hex": "f00022243505210005200042010002f7"
+    },
+    {
+      "direction": "bridge_accepted",
+      "monotonic_ns": 2455294208,
+      "hex": "f00022243505210005200042010002f7"
+    },
+    {
+      "direction": "receive",
+      "monotonic_ns": 2456253458,
+      "hex": "f0002224350534000500f7"
+    },
+    {
+      "direction": "send",
+      "monotonic_ns": 2456257041,
+      "hex": "f000222435052300060768f7"
+    },
+    {
+      "direction": "bridge_accepted",
+      "monotonic_ns": 2456289791,
+      "hex": "f000222435052300060768f7"
+    },
+    {
+      "direction": "receive",
+      "monotonic_ns": 2457498166,
+      "hex": "f0002224350530000601f7"
+    },
+    {
+      "direction": "send",
+      "monotonic_ns": 2457511708,
+      "hex": "f0002224350520000700000000220769f7"
+    },
+    {
+      "direction": "bridge_accepted",
+      "monotonic_ns": 2457581208,
+      "hex": "f0002224350520000700000000220769f7"
+    },
+    {
+      "direction": "receive",
+      "monotonic_ns": 2464060958,
+      "hex": "f0002224350530000700f7"
+    },
+    {
+      "direction": "send",
+      "monotonic_ns": 2464068416,
+      "hex": "f00022243505210008220044200000f7"
+    },
+    {
+      "direction": "bridge_accepted",
+      "monotonic_ns": 2464108416,
+      "hex": "f00022243505210008220044200000f7"
+    },
+    {
+      "direction": "receive",
+      "monotonic_ns": 2465691458,
+      "hex": "f0002224350534000800f7"
+    },
+    {
+      "direction": "send",
+      "monotonic_ns": 2465696083,
+      "hex": "f000222435052300090769f7"
+    },
+    {
+      "direction": "bridge_accepted",
+      "monotonic_ns": 2465721041,
+      "hex": "f000222435052300090769f7"
+    },
+    {
+      "direction": "receive",
+      "monotonic_ns": 2466706500,
+      "hex": "f0002224350530000901f7"
+    },
+    {
+      "direction": "send",
+      "monotonic_ns": 2466710708,
+      "hex": "f0002224350520000a0000000022076af7"
+    },
+    {
+      "direction": "bridge_accepted",
+      "monotonic_ns": 2466799666,
+      "hex": "f0002224350520000a0000000022076af7"
+    },
+    {
+      "direction": "receive",
+      "monotonic_ns": 2468423708,
+      "hex": "f0002224350530000a00f7"
+    },
+    {
+      "direction": "send",
+      "monotonic_ns": 2468437500,
+      "hex": "f0002224350521000b220044210000f7"
+    },
+    {
+      "direction": "bridge_accepted",
+      "monotonic_ns": 2468538625,
+      "hex": "f0002224350521000b220044210000f7"
+    },
+    {
+      "direction": "receive",
+      "monotonic_ns": 2469950666,
+      "hex": "f0002224350534000b00f7"
+    },
+    {
+      "direction": "send",
+      "monotonic_ns": 2469961583,
+      "hex": "f0002224350523000c076af7"
+    },
+    {
+      "direction": "bridge_accepted",
+      "monotonic_ns": 2470019666,
+      "hex": "f0002224350523000c076af7"
+    },
+    {
+      "direction": "receive",
+      "monotonic_ns": 2471669583,
+      "hex": "f0002224350530000c01f7"
+    },
+    {
+      "direction": "send",
+      "monotonic_ns": 2471676458,
+      "hex": "f07d424208f7"
+    },
+    {
+      "direction": "bridge_accepted",
+      "monotonic_ns": 2471722416,
+      "hex": "f07d424208f7"
+    },
+    {
+      "direction": "receive",
+      "monotonic_ns": 2476398416,
+      "hex": "f07d42427f0800f7"
+    },
+    {
+      "direction": "send",
+      "monotonic_ns": 2476408708,
+      "hex": "f0002224350540000df7"
+    },
+    {
+      "direction": "bridge_accepted",
+      "monotonic_ns": 2476461083,
+      "hex": "f0002224350540000df7"
+    },
+    {
+      "direction": "receive",
+      "monotonic_ns": 2477551166,
+      "hex": "f0002224350530000d00f7"
+    },
+    {
+      "direction": "send",
+      "monotonic_ns": 32482653375,
+      "hex": "f07d424203f7"
+    },
+    {
+      "direction": "bridge_accepted",
+      "monotonic_ns": 32482887625,
+      "hex": "f07d424203f7"
+    },
+    {
+      "direction": "receive",
+      "monotonic_ns": 32488770125,
+      "hex": "f07d4242034c180900700c0a0000143d060000000000000000000040111002005808000000240900000062000000020000004055030000083a00004001000000000000400001000000000000000000000000000000000000000000400000000010713a0000f7"
+    },
+    {
+      "direction": "send",
+      "monotonic_ns": 62494417250,
+      "hex": "f07d424203f7"
+    },
+    {
+      "direction": "bridge_accepted",
+      "monotonic_ns": 62494555125,
+      "hex": "f07d424203f7"
+    },
+    {
+      "direction": "receive",
+      "monotonic_ns": 62498408000,
+      "hex": "f07d42420309030b00001a140000143d060000000000000000000040111002001009000000240900000062000000020000006055030000143a00004001000000000000400001000000000000000000000000000000000000000000400000000010713a0000f7"
+    },
+    {
+      "direction": "send",
+      "monotonic_ns": 92502612708,
+      "hex": "f07d424203f7"
+    },
+    {
+      "direction": "bridge_accepted",
+      "monotonic_ns": 92502753000,
+      "hex": "f07d424203f7"
+    },
+    {
+      "direction": "receive",
+      "monotonic_ns": 92511445000,
+      "hex": "f07d424203486d0c0010271e0000143d060000000000000000000040111002004009000000240900000062000000020000000056030000203a00004001000000000000400001000000000000000000000000000000000000000000400000000010713a0000f7"
+    },
+    {
+      "direction": "send",
+      "monotonic_ns": 122514241833,
+      "hex": "f07d424203f7"
+    },
+    {
+      "direction": "bridge_accepted",
+      "monotonic_ns": 122514398458,
+      "hex": "f07d424203f7"
+    },
+    {
+      "direction": "receive",
+      "monotonic_ns": 122526969333,
+      "hex": "f07d42420309580e003034280000143d0600000000000000000000401110020040090000002409000040630000000200000020560300002c3a00004001000000000000400001000000000000000000000000000000000000000000400000000010713a0000f7"
+    },
+    {
+      "direction": "send",
+      "monotonic_ns": 152538099583,
+      "hex": "f07d424203f7"
+    },
+    {
+      "direction": "bridge_accepted",
+      "monotonic_ns": 152538244416,
+      "hex": "f07d424203f7"
+    },
+    {
+      "direction": "receive",
+      "monotonic_ns": 152595210833,
+      "hex": "f07d4242037f4210007043320000266d060000000000000000000040121002004009000000240900004063000000020000004056030000383a00004001000000000000400001000000000000000000000000000000000000000000400000000010713a0000f7"
+    },
+    {
+      "direction": "send",
+      "monotonic_ns": 182486293125,
+      "hex": "f07d424203f7"
+    },
+    {
+      "direction": "bridge_accepted",
+      "monotonic_ns": 182486463541,
+      "hex": "f07d424203f7"
+    },
+    {
+      "direction": "receive",
+      "monotonic_ns": 182488863791,
+      "hex": "f07d424203472c1200004c3c0000266d060000000000000000000040181002004009000000240900004063000000020000006056030000443a00004001000000000000400000000000000000000000000000000000000000000000400000000010713a0000f7"
+    },
+    {
+      "direction": "send",
+      "monotonic_ns": 182489558083,
+      "hex": "f0002224350541000ef7"
+    },
+    {
+      "direction": "bridge_accepted",
+      "monotonic_ns": 182489659833,
+      "hex": "f0002224350541000ef7"
+    },
+    {
+      "direction": "retry",
+      "monotonic_ns": 184492960000,
+      "hex": "f0002224350541000ef7",
+      "attempt": 1
+    },
+    {
+      "direction": "send",
+      "monotonic_ns": 184492967625,
+      "hex": "f0002224350541000ef7"
+    },
+    {
+      "direction": "bridge_accepted",
+      "monotonic_ns": 184493095791,
+      "hex": "f0002224350541000ef7"
+    },
+    {
+      "direction": "receive",
+      "monotonic_ns": 184494595500,
+      "hex": "f0002224350530000e00f7"
+    },
+    {
+      "direction": "send",
+      "monotonic_ns": 184494605375,
+      "hex": "f07d424202f7"
+    },
+    {
+      "direction": "bridge_accepted",
+      "monotonic_ns": 184494676958,
+      "hex": "f07d424202f7"
+    },
+    {
+      "direction": "receive",
+      "monotonic_ns": 184496044708,
+      "hex": "f07d42427f0200f7"
+    },
+    {
+      "direction": "send",
+      "monotonic_ns": 184496049125,
+      "hex": "f07d424203f7"
+    },
+    {
+      "direction": "bridge_accepted",
+      "monotonic_ns": 184496073458,
+      "hex": "f07d424203f7"
+    },
+    {
+      "direction": "receive",
+      "monotonic_ns": 184498330291,
+      "hex": "f07d424203213c120040223d0000266d060000000000000000000040181002004009000000240900004063000000020000006057030000583a00004001000000000000400000000000000000000000000000000000000000000000400000000010713a0000f7"
+    },
+    {
+      "direction": "send",
+      "monotonic_ns": 184499158041,
+      "hex": "f07d424202f7"
+    },
+    {
+      "direction": "bridge_accepted",
+      "monotonic_ns": 184499188833,
+      "hex": "f07d424202f7"
+    },
+    {
+      "direction": "receive",
+      "monotonic_ns": 184500418791,
+      "hex": "f07d42427f0200f7"
+    },
+    {
+      "direction": "send",
+      "monotonic_ns": 184500425333,
+      "hex": "f0002224350520000f00000000200772f7"
+    },
+    {
+      "direction": "bridge_accepted",
+      "monotonic_ns": 184500514333,
+      "hex": "f0002224350520000f00000000200772f7"
+    },
+    {
+      "direction": "receive",
+      "monotonic_ns": 184501479416,
+      "hex": "f0002224350530000f00f7"
+    },
+    {
+      "direction": "send",
+      "monotonic_ns": 184501498875,
+      "hex": "f00022243505210010200042010002f7"
+    },
+    {
+      "direction": "bridge_accepted",
+      "monotonic_ns": 184501560541,
+      "hex": "f00022243505210010200042010002f7"
+    },
+    {
+      "direction": "receive",
+      "monotonic_ns": 184503142083,
+      "hex": "f0002224350534001000f7"
+    },
+    {
+      "direction": "send",
+      "monotonic_ns": 184503150458,
+      "hex": "f000222435052300110772f7"
+    },
+    {
+      "direction": "bridge_accepted",
+      "monotonic_ns": 184503192708,
+      "hex": "f000222435052300110772f7"
+    },
+    {
+      "direction": "receive",
+      "monotonic_ns": 184504200833,
+      "hex": "f0002224350530001101f7"
+    },
+    {
+      "direction": "send",
+      "monotonic_ns": 184504209166,
+      "hex": "f0002224350520001200000000220773f7"
+    },
+    {
+      "direction": "bridge_accepted",
+      "monotonic_ns": 184504270000,
+      "hex": "f0002224350520001200000000220773f7"
+    },
+    {
+      "direction": "receive",
+      "monotonic_ns": 184510874250,
+      "hex": "f0002224350530001200f7"
+    },
+    {
+      "direction": "send",
+      "monotonic_ns": 184510883000,
+      "hex": "f00022243505210013220044200064f7"
+    },
+    {
+      "direction": "bridge_accepted",
+      "monotonic_ns": 184510945208,
+      "hex": "f00022243505210013220044200064f7"
+    },
+    {
+      "direction": "receive",
+      "monotonic_ns": 184512197833,
+      "hex": "f0002224350534001300f7"
+    },
+    {
+      "direction": "send",
+      "monotonic_ns": 184512208125,
+      "hex": "f000222435052300140773f7"
+    },
+    {
+      "direction": "bridge_accepted",
+      "monotonic_ns": 184512271541,
+      "hex": "f000222435052300140773f7"
+    },
+    {
+      "direction": "receive",
+      "monotonic_ns": 184513739000,
+      "hex": "f0002224350530001401f7"
+    },
+    {
+      "direction": "send",
+      "monotonic_ns": 184513745166,
+      "hex": "f0002224350520001500000000220774f7"
+    },
+    {
+      "direction": "bridge_accepted",
+      "monotonic_ns": 184513804208,
+      "hex": "f0002224350520001500000000220774f7"
+    },
+    {
+      "direction": "receive",
+      "monotonic_ns": 184515513083,
+      "hex": "f0002224350530001500f7"
+    },
+    {
+      "direction": "send",
+      "monotonic_ns": 184515519916,
+      "hex": "f00022243505210016220044210000f7"
+    },
+    {
+      "direction": "bridge_accepted",
+      "monotonic_ns": 184515569875,
+      "hex": "f00022243505210016220044210000f7"
+    },
+    {
+      "direction": "receive",
+      "monotonic_ns": 184517039958,
+      "hex": "f0002224350534001600f7"
+    },
+    {
+      "direction": "send",
+      "monotonic_ns": 184517045083,
+      "hex": "f000222435052300170774f7"
+    },
+    {
+      "direction": "bridge_accepted",
+      "monotonic_ns": 184517096375,
+      "hex": "f000222435052300170774f7"
+    },
+    {
+      "direction": "receive",
+      "monotonic_ns": 184518233500,
+      "hex": "f0002224350530001701f7"
+    },
+    {
+      "direction": "send",
+      "monotonic_ns": 184518238666,
+      "hex": "f07d424208f7"
+    },
+    {
+      "direction": "bridge_accepted",
+      "monotonic_ns": 184518286666,
+      "hex": "f07d424208f7"
+    },
+    {
+      "direction": "receive",
+      "monotonic_ns": 184519689291,
+      "hex": "f07d42427f0800f7"
+    },
+    {
+      "direction": "send",
+      "monotonic_ns": 184519693541,
+      "hex": "f00022243505400018f7"
+    },
+    {
+      "direction": "bridge_accepted",
+      "monotonic_ns": 184519718375,
+      "hex": "f00022243505400018f7"
+    },
+    {
+      "direction": "receive",
+      "monotonic_ns": 184520865750,
+      "hex": "f0002224350530001800f7"
+    },
+    {
+      "direction": "send",
+      "monotonic_ns": 214530971958,
+      "hex": "f07d424203f7"
+    },
+    {
+      "direction": "bridge_accepted",
+      "monotonic_ns": 214531117541,
+      "hex": "f07d424203f7"
+    },
+    {
+      "direction": "receive",
+      "monotonic_ns": 214578023041,
+      "hex": "f07d42420321271400000f0a0000061505000000000000000000004022100200600900000024090000406300000002000000005b030000143b0000400100000000000040000100000000000000000000000000000000000000000000010000003863130100f7"
+    },
+    {
+      "direction": "send",
+      "monotonic_ns": 244586841208,
+      "hex": "f07d424203f7"
+    },
+    {
+      "direction": "bridge_accepted",
+      "monotonic_ns": 244586988250,
+      "hex": "f07d424203f7"
+    },
+    {
+      "direction": "receive",
+      "monotonic_ns": 244654568916,
+      "hex": "f07d4242031f121600701e1400004c1505000000000000000000004022100200200a00000024090000406300000002000000205b030000203b0000400100000000000040000100000000000000000000000000000000000000000000010000003863130100f7"
+    },
+    {
+      "direction": "send",
+      "monotonic_ns": 274666423666,
+      "hex": "f07d424203f7"
+    },
+    {
+      "direction": "bridge_accepted",
+      "monotonic_ns": 274666559958,
+      "hex": "f07d424203f7"
+    },
+    {
+      "direction": "receive",
+      "monotonic_ns": 274680102500,
+      "hex": "f07d4242036c7c1700502c1e00004c1505000000000000000000004022100200300b00000024090000406300000002000000405b0300002c3b0000400100000000000040000100000000000000000000000000000000000000000000010000003863130100f7"
+    },
+    {
+      "direction": "send",
+      "monotonic_ns": 304686629583,
+      "hex": "f07d424203f7"
+    },
+    {
+      "direction": "bridge_accepted",
+      "monotonic_ns": 304686773125,
+      "hex": "f07d424203f7"
+    },
+    {
+      "direction": "receive",
+      "monotonic_ns": 304743865458,
+      "hex": "f07d4242035c671900703b2800004c1505000000000000000000004022100200300b00000024090000406300000002000000605b030000383b0000400100000000000040000100000000000000000000000000000000000000000000010000003863130100f7"
+    },
+    {
+      "direction": "send",
+      "monotonic_ns": 334755104583,
+      "hex": "f07d424203f7"
+    },
+    {
+      "direction": "bridge_accepted",
+      "monotonic_ns": 334755259666,
+      "hex": "f07d424203f7"
+    },
+    {
+      "direction": "receive",
+      "monotonic_ns": 334818154125,
+      "hex": "f07d42420357521b00504b3200004c1505000000000000000000004022100200300b00000024090000406300000002000000005c030000443b0000400100000000000040000100000000000000000000000000000000000000000000010000003863130100f7"
+    },
+    {
+      "direction": "send",
+      "monotonic_ns": 364530985791,
+      "hex": "f07d424203f7"
+    },
+    {
+      "direction": "bridge_accepted",
+      "monotonic_ns": 364531148625,
+      "hex": "f07d424203f7"
+    },
+    {
+      "direction": "receive",
+      "monotonic_ns": 364534104291,
+      "hex": "f07d4242036e3a1d00004c3c0000784a05000000000000000000004022100200300b00000024090000406300000002000000205c030000503b0000400100000000000040000000000000000000000000000000000000000000000000010000003863130100f7"
+    },
+    {
+      "direction": "send",
+      "monotonic_ns": 364536221541,
+      "hex": "f00022243505410019f7"
+    },
+    {
+      "direction": "bridge_accepted",
+      "monotonic_ns": 364536359208,
+      "hex": "f00022243505410019f7"
+    },
+    {
+      "direction": "receive",
+      "monotonic_ns": 364537494291,
+      "hex": "f0002224350530001900f7"
+    },
+    {
+      "direction": "send",
+      "monotonic_ns": 364537504666,
+      "hex": "f07d424202f7"
+    },
+    {
+      "direction": "bridge_accepted",
+      "monotonic_ns": 364537550875,
+      "hex": "f07d424202f7"
+    },
+    {
+      "direction": "receive",
+      "monotonic_ns": 364539159708,
+      "hex": "f07d42427f0200f7"
+    },
+    {
+      "direction": "send",
+      "monotonic_ns": 364539165666,
+      "hex": "f07d424203f7"
+    },
+    {
+      "direction": "bridge_accepted",
+      "monotonic_ns": 364539241375,
+      "hex": "f07d424203f7"
+    },
+    {
+      "direction": "receive",
+      "monotonic_ns": 364542029791,
+      "hex": "f07d424203763a1d00304c3c0000784a05000000000000000000004022100200300b00000024090000406300000002000000005d030000643b0000400100000000000040000000000000000000000000000000000000000000000000010000003863130100f7"
+    },
+    {
+      "direction": "send",
+      "monotonic_ns": 364544285666,
+      "hex": "f07d424202f7"
+    },
+    {
+      "direction": "bridge_accepted",
+      "monotonic_ns": 364544385416,
+      "hex": "f07d424202f7"
+    },
+    {
+      "direction": "receive",
+      "monotonic_ns": 364545616541,
+      "hex": "f07d42427f0200f7"
+    },
+    {
+      "direction": "send",
+      "monotonic_ns": 364545625166,
+      "hex": "f0002224350520001a0000000020077cf7"
+    },
+    {
+      "direction": "bridge_accepted",
+      "monotonic_ns": 364545729041,
+      "hex": "f0002224350520001a0000000020077cf7"
+    },
+    {
+      "direction": "receive",
+      "monotonic_ns": 364547343791,
+      "hex": "f0002224350530001a00f7"
+    },
+    {
+      "direction": "send",
+      "monotonic_ns": 364547348916,
+      "hex": "f0002224350521001b200042010002f7"
+    },
+    {
+      "direction": "bridge_accepted",
+      "monotonic_ns": 364547457500,
+      "hex": "f0002224350521001b200042010002f7"
+    },
+    {
+      "direction": "receive",
+      "monotonic_ns": 364548785458,
+      "hex": "f0002224350534001b00f7"
+    },
+    {
+      "direction": "send",
+      "monotonic_ns": 364548801291,
+      "hex": "f0002224350523001c077cf7"
+    },
+    {
+      "direction": "bridge_accepted",
+      "monotonic_ns": 364548876750,
+      "hex": "f0002224350523001c077cf7"
+    },
+    {
+      "direction": "receive",
+      "monotonic_ns": 364550479125,
+      "hex": "f0002224350530001c01f7"
+    },
+    {
+      "direction": "send",
+      "monotonic_ns": 364550492625,
+      "hex": "f0002224350520001d0000000022077df7"
+    },
+    {
+      "direction": "bridge_accepted",
+      "monotonic_ns": 364550551375,
+      "hex": "f0002224350520001d0000000022077df7"
+    },
+    {
+      "direction": "receive",
+      "monotonic_ns": 364557530791,
+      "hex": "f0002224350530001d00f7"
+    },
+    {
+      "direction": "send",
+      "monotonic_ns": 364557538125,
+      "hex": "f0002224350521001e220044200064f7"
+    },
+    {
+      "direction": "bridge_accepted",
+      "monotonic_ns": 364557661750,
+      "hex": "f0002224350521001e220044200064f7"
+    },
+    {
+      "direction": "receive",
+      "monotonic_ns": 364559222000,
+      "hex": "f0002224350534001e00f7"
+    },
+    {
+      "direction": "send",
+      "monotonic_ns": 364559240166,
+      "hex": "f0002224350523001f077df7"
+    },
+    {
+      "direction": "bridge_accepted",
+      "monotonic_ns": 364559325833,
+      "hex": "f0002224350523001f077df7"
+    },
+    {
+      "direction": "receive",
+      "monotonic_ns": 364560703458,
+      "hex": "f0002224350530001f01f7"
+    },
+    {
+      "direction": "send",
+      "monotonic_ns": 364560707833,
+      "hex": "f000222435052000200000000022077ef7"
+    },
+    {
+      "direction": "bridge_accepted",
+      "monotonic_ns": 364560738000,
+      "hex": "f000222435052000200000000022077ef7"
+    },
+    {
+      "direction": "retry",
+      "monotonic_ns": 366565802041,
+      "hex": "f000222435052000200000000022077ef7",
+      "attempt": 1
+    },
+    {
+      "direction": "send",
+      "monotonic_ns": 366565809500,
+      "hex": "f000222435052000200000000022077ef7"
+    },
+    {
+      "direction": "bridge_accepted",
+      "monotonic_ns": 366565944208,
+      "hex": "f000222435052000200000000022077ef7"
+    },
+    {
+      "direction": "receive",
+      "monotonic_ns": 366567095166,
+      "hex": "f0002224350530002000f7"
+    },
+    {
+      "direction": "send",
+      "monotonic_ns": 366567107125,
+      "hex": "f00022243505210021220044210064f7"
+    },
+    {
+      "direction": "bridge_accepted",
+      "monotonic_ns": 366567228375,
+      "hex": "f00022243505210021220044210064f7"
+    },
+    {
+      "direction": "receive",
+      "monotonic_ns": 366568553500,
+      "hex": "f0002224350534002100f7"
+    },
+    {
+      "direction": "send",
+      "monotonic_ns": 366568561875,
+      "hex": "f00022243505230022077ef7"
+    },
+    {
+      "direction": "bridge_accepted",
+      "monotonic_ns": 366568665916,
+      "hex": "f00022243505230022077ef7"
+    },
+    {
+      "direction": "receive",
+      "monotonic_ns": 366570224416,
+      "hex": "f0002224350530002201f7"
+    },
+    {
+      "direction": "send",
+      "monotonic_ns": 366570228958,
+      "hex": "f07d424208f7"
+    },
+    {
+      "direction": "bridge_accepted",
+      "monotonic_ns": 366570262333,
+      "hex": "f07d424208f7"
+    },
+    {
+      "direction": "receive",
+      "monotonic_ns": 366571199958,
+      "hex": "f07d42427f0800f7"
+    },
+    {
+      "direction": "send",
+      "monotonic_ns": 366571204333,
+      "hex": "f00022243505400023f7"
+    },
+    {
+      "direction": "bridge_accepted",
+      "monotonic_ns": 366571317666,
+      "hex": "f00022243505400023f7"
+    },
+    {
+      "direction": "receive",
+      "monotonic_ns": 366573035083,
+      "hex": "f0002224350530002300f7"
+    },
+    {
+      "direction": "send",
+      "monotonic_ns": 396577424541,
+      "hex": "f07d424203f7"
+    },
+    {
+      "direction": "bridge_accepted",
+      "monotonic_ns": 396577579208,
+      "hex": "f07d424203f7"
+    },
+    {
+      "direction": "receive",
+      "monotonic_ns": 396581117708,
+      "hex": "f07d4242031d351f00700c0a0000340c050000000000000000000040241002003009000000240900004063000000020000004060030000203c00004001000000000000400001000000000000000000000000000000000000000000400100000020566c0100f7"
+    },
+    {
+      "direction": "send",
+      "monotonic_ns": 426585492583,
+      "hex": "f07d424203f7"
+    },
+    {
+      "direction": "bridge_accepted",
+      "monotonic_ns": 426585765458,
+      "hex": "f07d424203f7"
+    },
+    {
+      "direction": "receive",
+      "monotonic_ns": 426588745458,
+      "hex": "f07d424203581f21007019140000360c0500000000000000000000402410020030090000002409000040630000000200000060600300002c3c00004001000000000000400001000000000000000000000000000000000000000000400100000020566c0100f7"
+    },
+    {
+      "direction": "send",
+      "monotonic_ns": 456603326875,
+      "hex": "f07d424203f7"
+    },
+    {
+      "direction": "bridge_accepted",
+      "monotonic_ns": 456603473875,
+      "hex": "f07d424203f7"
+    },
+    {
+      "direction": "receive",
+      "monotonic_ns": 456621881875,
+      "hex": "f07d4242032b0a230070271e0000360c05000000000000000000004024100200580b000000240900004063000000020000000061030000383c00004001000000000000400001000000000000000000000000000000000000000000400100000020566c0100f7"
+    },
+    {
+      "direction": "send",
+      "monotonic_ns": 486626082583,
+      "hex": "f07d424203f7"
+    },
+    {
+      "direction": "bridge_accepted",
+      "monotonic_ns": 486626220916,
+      "hex": "f07d424203f7"
+    },
+    {
+      "direction": "receive",
+      "monotonic_ns": 486628647875,
+      "hex": "f07d424203637424006034280000360c05000000000000000000004024100200200c000000240900004063000000020000002061030000443c00004001000000000000400001000000000000000000000000000000000000000000400100000020566c0100f7"
+    },
+    {
+      "direction": "send",
+      "monotonic_ns": 516631085958,
+      "hex": "f07d424203f7"
+    },
+    {
+      "direction": "bridge_accepted",
+      "monotonic_ns": 516631239500,
+      "hex": "f07d424203f7"
+    },
+    {
+      "direction": "receive",
+      "monotonic_ns": 516701827666,
+      "hex": "f07d4242035d5f26003044320000360c05000000000000000000004024100200200c000000240900004063000000020000004061030000503c00004001000000000000400001000000000000000000000000000000000000000000400100000020566c0100f7"
+    },
+    {
+      "direction": "send",
+      "monotonic_ns": 546577427833,
+      "hex": "f07d424203f7"
+    },
+    {
+      "direction": "bridge_accepted",
+      "monotonic_ns": 546577569833,
+      "hex": "f07d424203f7"
+    },
+    {
+      "direction": "receive",
+      "monotonic_ns": 546580408125,
+      "hex": "f07d42420316492800604b3c0000422c05000000000000000000004024100200200c0000002409000040630000000200000060610300005c3c00004001000000000000400000000000000000000000000000000000000000000000400100000020566c0100f7"
+    },
+    {
+      "direction": "send",
+      "monotonic_ns": 546583057125,
+      "hex": "f00022243505410024f7"
+    },
+    {
+      "direction": "bridge_accepted",
+      "monotonic_ns": 546583147791,
+      "hex": "f00022243505410024f7"
+    },
+    {
+      "direction": "receive",
+      "monotonic_ns": 546584475541,
+      "hex": "f0002224350530002400f7"
+    },
+    {
+      "direction": "send",
+      "monotonic_ns": 546584484083,
+      "hex": "f07d424202f7"
+    },
+    {
+      "direction": "bridge_accepted",
+      "monotonic_ns": 546584553625,
+      "hex": "f07d424202f7"
+    },
+    {
+      "direction": "receive",
+      "monotonic_ns": 546585671916,
+      "hex": "f07d42427f0200f7"
+    },
+    {
+      "direction": "send",
+      "monotonic_ns": 546585676750,
+      "hex": "f07d424203f7"
+    },
+    {
+      "direction": "bridge_accepted",
+      "monotonic_ns": 546585728458,
+      "hex": "f07d424203f7"
+    },
+    {
+      "direction": "receive",
+      "monotonic_ns": 546588441791,
+      "hex": "f07d4242031e492800104c3c0000422c05000000000000000000004024100200200c000000240900004063000000020000004062030000703c00004001000000000000400000000000000000000000000000000000000000000000400100000020566c0100f7"
+    },
+    {
+      "direction": "send",
+      "monotonic_ns": 546591619333,
+      "hex": "f07d42420ef7"
+    },
+    {
+      "direction": "bridge_accepted",
+      "monotonic_ns": 546591720291,
+      "hex": "f07d42420ef7"
+    },
+    {
+      "direction": "receive",
+      "monotonic_ns": 546593080458,
+      "hex": "f07d42420e090f0000000000000000000000000000000000f7"
+    },
+    {
+      "direction": "send",
+      "monotonic_ns": 546593098416,
+      "hex": "f07d424203f7"
+    },
+    {
+      "direction": "bridge_accepted",
+      "monotonic_ns": 546593182333,
+      "hex": "f07d424203f7"
+    },
+    {
+      "direction": "receive",
+      "monotonic_ns": 546595330541,
+      "hex": "f07d42420325492800404c3c0000422c05000000000000000000004024100200200c000000240900004063000000020000000063030000003d00004001000000000000400000000000000000000000000000000000000000000000400100000020566c0100f7"
+    },
+    {
+      "direction": "send",
+      "monotonic_ns": 546597664166,
+      "hex": "f07d424202f7"
+    },
+    {
+      "direction": "bridge_accepted",
+      "monotonic_ns": 546597751166,
+      "hex": "f07d424202f7"
+    },
+    {
+      "direction": "receive",
+      "monotonic_ns": 546599362583,
+      "hex": "f07d42427f0200f7"
+    },
+    {
+      "direction": "send",
+      "monotonic_ns": 546599368458,
+      "hex": "f07d424203f7"
+    },
+    {
+      "direction": "bridge_accepted",
+      "monotonic_ns": 546599443541,
+      "hex": "f07d424203f7"
+    },
+    {
+      "direction": "receive",
+      "monotonic_ns": 546601992041,
+      "hex": "f07d4242032b492800604c3c0000422c05000000000000000000004024100200200c000000240900004063000000020000004063030000103d00004001000000000000400000000000000000000000000000000000000000000000400100000020566c0100f7"
+    }
+  ]
+}

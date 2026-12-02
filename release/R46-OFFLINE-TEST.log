@@ -1,0 +1,55 @@
+PYTHONDONTWRITEBYTECODE=1 python3 tools/verify_release.py \
+	  --package "release/BB-BOB-r46-editor-replay-candidate.fwsc" --manifest "release/R46-CANDIDATE.json"
+{
+  "passed": true,
+  "product": "FM-1_92361046",
+  "package_sha256": "a66c48e3cc23c07637beedec0a8886df224e1340362b1ef3945e637f91e701c2",
+  "app_sha256": "a7101ec61b7f2234f798844bec36febe96da54a0ad097c8357bf80423ffd8d59",
+  "loader_sha256": "08f51572507d23f812fc027e9c56edf1d8a26ab38f970afcb441f636575bb938",
+  "timbres_sha256": "37cef61ad3d458bfdcfddced93dea3bb41bc530dde6d49067fd35cea8320e4de",
+  "art_sha256": "05a66dee28cdc3d4ba4e5696236ee069b4473695803dd0d775e0224bb7c09403",
+  "device_contacted": false
+}
+mkdir -p build/host
+cc -std=c11 -O2 -ffp-contract=off -Wall -Wextra -Werror -Wno-unused-function -Wno-misleading-indentation -DSW_WITH_CUE=1 -DSW_WITH_ART=1 -DSW_TARGET_SCORE_SMALL=1 -Ibuild/host -Isrc -Ibuild tests/art2_test.c src/swing.c src/panel.c src/showbill.c src/display.c src/art_bank.c src/art2.c src/bank.c src/rodeo.c src/bob_identity.c -lm -o build/host/art2-test
+mkdir -p build/host
+cc -std=c11 -O2 -ffp-contract=off -Wall -Wextra -Werror -Wno-unused-function -Wno-misleading-indentation -DSW_WITH_CUE=1 -DSW_WITH_ART=1 -DSW_TARGET_SCORE_SMALL=1 -Ibuild/host -Ibuild/target-base-machine -Isrc -Ibuild tests/dance_hall_test.c src/swing.c src/panel.c src/showbill.c src/display.c src/art_bank.c src/art2.c src/bank.c src/rodeo.c src/bob_identity.c -lm -o build/host/dance-hall-test
+mkdir -p build/host
+cc -std=c11 -O2 -ffp-contract=off -Wall -Wextra -Werror -Wno-unused-function -Wno-misleading-indentation -DSW_WITH_CUE=1 -DSW_WITH_ART=1 -DSW_TARGET_SCORE_SMALL=1 -Ibuild/host -Ibuild/target-base-machine -Isrc -Ibuild tests/master_show_test.c src/swing.c src/panel.c src/showbill.c src/display.c src/art_bank.c src/art2.c src/bank.c src/rodeo.c src/bob_identity.c -lm -o build/host/master-show-test
+mkdir -p build/host
+cc -std=c11 -O2 -ffp-contract=off -Wall -Wextra -Werror -Wno-unused-function -Wno-misleading-indentation -DSW_WITH_CUE=1 -DSW_WITH_ART=1 -DSW_TARGET_SCORE_SMALL=1 -Ibuild/host -Ibuild/target-base-machine -Isrc -Ibuild tests/animation_bank_test.c src/swing.c src/panel.c src/showbill.c src/display.c src/art_bank.c src/art2.c src/bank.c src/rodeo.c src/bob_identity.c -lm -o build/host/animation-bank-test
+build/host/dance-hall-test
+Dance Hall regression checks passed: 50 songs, HOME/SEQ, idle show, cue return, break, Then/Now, FUNK, live keys, queued tune, held shot, curtain
+mkdir -p build/host
+cc -std=c11 -Wall -Wextra -Werror -Wno-unused-function -O2 tests/loader_test.c -o build/host/loader-test
+build/host/loader-test "release/BB-BOB-r46-app-base.fwsc" "release/BB-BOB-r46-editor-replay-candidate.fwsc"
+damaged package (flash.bin CRC) refused, nothing erased  ok
+  rc 0, 3844 requests, 76 sector erases
+install completes                                        ok
+a sector changed in transfer after the check is read again ok
+app area == the new package's flash.bin                  ok
+timbre bank == the new package's flash.bin               ok
+show/voice bank == the new package's flash.bin           ok
+art bank == the new package's flash.bin                  ok
+flash head [0, 0x4000) untouched                         ok
+finish asked (0xF0000000)                                ok
+update record cleared; old stock record replaced by verified art bank ok
+projects (0x97000) outside BB-BOB's bank slots are kept  ok
+user presets (0xDC000) are kept                          ok
+no write outside the allowed windows                     ok
+re-run with the same package erases nothing              ok
+foreign key / damaged app head refused, nothing erased   ok
+loader test passed
+build/host/editor-test
+build/host/ota-route-test
+build/host/sysex-queue-test
+build/host/master-show-test
+Master polling regression passed: steady volume, ADC jitter, cue handback, and volume retained
+build/host/flash-id-test
+Flash ID policy passed: both known parts admitted; unknown parts refused
+build/host/animation-bank-test "release/art.bank" build/host/r39-show.ppm "release/voice.bank"
+Animated show matrix passed: 50 Classics plus original Then, Now and Funk
+Bank animation regression passed: released art CRC, 40Hz volume + idle input polling, changing rendered frames, cue handback, damaged-bank refusal
+mkdir -p build/host/r39-native
+build/host/art2-test "release/voice.bank" "release/art.bank" build/host/r39-native
+R41 native-art checks passed: doorway band stays inside the opening; actual guitar/mandolin attacks animate; damaged banks refused; registered dancers, crew, Bob/Leon, Then/Now and curtain captured.

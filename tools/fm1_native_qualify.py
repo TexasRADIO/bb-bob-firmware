@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """R45 on-unit editor and muted timing qualification over native USB-MIDI."""
 import json
+import os
 import struct
 import sys
 import time
@@ -12,9 +13,14 @@ ED = [0xF0, 0x00, 0x22, 0x24, 0x35, 0x05]
 NAMES = ["uptime_ms", "halves", "peak_ticks", "over_budget", "dma_misses", "entry_peak", "mask_peak",
          "user_stack", "irq_stack", "usb_resets", "usb_rx", "usb_tx", "usb_state", "boot", "playing",
          "master", "midi_usb_in", "midi_trs_in", "midi_drops", "epoch", "epoch_ms"]
-OUT = "release/R45-NATIVE-QUALIFICATION.json"
-record = {"started": time.time(), "identity_expected": "FM-1_92361045", "events": [], "errors": []}
+OUT = os.getenv("BB_QUAL_OUT", "release/R45-NATIVE-QUALIFICATION.json")
+PACE_MS = float(os.getenv("BB_EDITOR_PACE_MS", "0"))
+EDITOR_RETRIES = int(os.getenv("BB_EDITOR_RETRIES", "0"))
+record = {"started": time.time(), "identity_expected": os.getenv("BB_QUAL_IDENTITY", "FM-1_92361045"), "pace_ms": PACE_MS,
+          "editor_retries": EDITOR_RETRIES,
+          "events": [], "errors": [], "wire": []}
 seq = 1
+last_send_ns = 0
 
 
 def persist():
@@ -23,14 +29,23 @@ def persist():
 
 
 def frame(link, packet, test, timeout=2):
+    global last_send_ns
+    gap_ns = int(PACE_MS * 1000000)
+    wait_ns = last_send_ns + gap_ns - time.monotonic_ns()
+    if wait_ns > 0:
+        time.sleep(wait_ns / 1000000000)
+    last_send_ns = time.monotonic_ns()
+    record["wire"].append({"direction": "send", "monotonic_ns": time.monotonic_ns(), "hex": bytes(packet).hex()})
     if not link.send(bytes(packet)):
         raise RuntimeError("USB send failed: " + test)
+    record["wire"].append({"direction": "bridge_accepted", "monotonic_ns": time.monotonic_ns(), "hex": bytes(packet).hex()})
     deadline = time.monotonic() + timeout
     seen = []
     while time.monotonic() < deadline:
         p = link.read(deadline - time.monotonic())
         if p is None:
             break
+        record["wire"].append({"direction": "receive", "monotonic_ns": time.monotonic_ns(), "hex": p.hex()})
         seen.append(p.hex())
         if test(p):
             return p
@@ -73,9 +88,16 @@ def ed(link, typ, body=(), timeout=2):
     s = seq
     seq += 1
     packet = ED + [typ, (s >> 7) & 127, s & 127] + list(body) + [0xF7]
-    reply = frame(link, packet, lambda p: len(p) >= 10 and list(p[:6]) == ED
-                  and p[7:9] == bytes([(s >> 7) & 127, s & 127]), timeout)
-    return reply
+    mutating = typ in (0x20, 0x21, 0x23, 0x24, 0x40, 0x41, 0x42)
+    for attempt in range(1 + (EDITOR_RETRIES if mutating else 0)):
+        try:
+            return frame(link, packet, lambda p: len(p) >= 10 and list(p[:6]) == ED
+                         and p[7:9] == bytes([(s >> 7) & 127, s & 127]), timeout)
+        except RuntimeError as exc:
+            if "USB reply timeout" not in str(exc) or attempt == EDITOR_RETRIES or not mutating:
+                raise
+            record["wire"].append({"direction": "retry", "monotonic_ns": time.monotonic_ns(),
+                                   "hex": bytes(packet).hex(), "attempt": attempt + 1})
 
 
 def ed_result(link, typ, body=(), expected=0x30):
@@ -158,6 +180,10 @@ def run():
             time.sleep(0.01)
         event("editor_result", completed=max_stress if editor_error is None else editor_error["transaction"] - 1,
               ingress_before=before, ingress_after=stats(link), error=editor_error)
+
+        if "--editor-only" in sys.argv:
+            event("editor_only_complete", state=settle(link), ingress=stats(link), telemetry=telemetry(link))
+            return
 
         # Three muted 180-second windows. Keep recording counters even after a
         # miss, as Joe requested for the previous timing series.

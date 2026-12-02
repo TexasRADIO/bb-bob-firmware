@@ -30,6 +30,7 @@ class NativeLink:
     def __init__(self, backend, in_name, out_name):
         self.backend, self.name = backend, in_name
         self.q = queue.Queue()
+        self.tx_q = queue.Queue()
         self.proc = subprocess.Popen([BRIDGE, "link", in_name, out_name],
                                      stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                                      stderr=subprocess.PIPE, bufsize=0)
@@ -50,6 +51,8 @@ class NativeLink:
                     self.q.put(bytes.fromhex(line[1:].strip().decode("ascii")))
                 except ValueError:
                     pass
+            elif line == b"T\n":
+                self.tx_q.put(True)
 
     @property
     def lost(self):
@@ -61,8 +64,8 @@ class NativeLink:
         try:
             self.proc.stdin.write(b"S" + pkt.hex().encode("ascii") + b"\n")
             self.proc.stdin.flush()
-            return True
-        except (BrokenPipeError, OSError):
+            return self.tx_q.get(timeout=2)
+        except (BrokenPipeError, OSError, queue.Empty):
             return False
 
     def read(self, timeout):

@@ -17,6 +17,11 @@ typedef struct {
  uint16_t tx_id,value;
  uint32_t revision;
  uint8_t reply[160];uint16_t reply_len;
+ /* One exact mutating request and its reply survive a lost host ACK. A retry
+    with the same bytes repeats the reply, never the musical action. */
+ uint8_t pending_request[32],last_request[32],last_reply[160];
+ uint8_t pending_len,last_request_len,replay_valid,caching;
+ uint16_t last_reply_len;
 } BobEditor;
 static BobEditor editor;
 
@@ -28,7 +33,15 @@ static void ed_begin(uint8_t type,uint16_t seq){static const uint8_t h[]={0xf0,B
 static int ed_byte(uint8_t value){if(value>127u||editor.reply_len>=sizeof editor.reply-1u)return 0;editor.reply[editor.reply_len++]=value;return 1;}
 static void ed14(uint16_t value){ed_byte((uint8_t)(value>>7));ed_byte((uint8_t)(value&127u));}
 static void ed32(uint32_t value){ed_byte((uint8_t)((value>>28)&15u));ed_byte((uint8_t)((value>>21)&127u));ed_byte((uint8_t)((value>>14)&127u));ed_byte((uint8_t)((value>>7)&127u));ed_byte((uint8_t)(value&127u));}
-static void ed_end(void){editor.reply[editor.reply_len++]=0xf7u;(void)ota_wire_send(editor.reply,editor.reply_len);editor.reply_len=0;}
+static void ed_end(void){editor.reply[editor.reply_len++]=0xf7u;
+ if(editor.caching&&(editor.reply[6]==BB_ED_MSG_ACK||editor.reply[6]==BB_ED_MSG_APPLIED)){
+  memcpy(editor.last_request,editor.pending_request,editor.pending_len);
+  editor.last_request_len=editor.pending_len;
+  memcpy(editor.last_reply,editor.reply,editor.reply_len);
+  editor.last_reply_len=editor.reply_len;
+  editor.replay_valid=1;
+ }
+ (void)ota_wire_send(editor.reply,editor.reply_len);editor.reply_len=0;}
 static void ed_result(uint8_t type,uint16_t seq,uint8_t result){ed_begin(type,seq);ed_byte(result);ed_end();}
 
 typedef struct{uint8_t bytes[80];uint16_t length;} BobSnapshot;
@@ -78,7 +91,7 @@ static uint8_t ed_apply(void){
 }
 static void ed_rx(const uint8_t *data,unsigned length){
  if(length<3u)return;uint8_t type=data[0];uint16_t seq=ed_read14(data+1);const uint8_t *p=data+3;unsigned n=length-3u;
- if(type==BB_ED_MSG_HELLO){if(n!=1u||p[0]!=BB_ED_PROTOCOL_VERSION){ed_result(BB_ED_MSG_REJECT,seq,BB_ED_RESULT_NOT_SUPPORTED);return;}ed_begin(BB_ED_MSG_HELLO_REPLY,seq);ed_byte(BB_ED_PROTOCOL_VERSION);ed_byte(BB_ED_PRODUCT_BB_BOB);ed14(SW_BOB_REVISION);ed32(0x424f4231u);ed_byte(112);ed_byte(0x45);ed14(63);ed14(0);ed14(0);ed_end();editor.connected=1;return;}
+ if(type==BB_ED_MSG_HELLO){if(n!=1u||p[0]!=BB_ED_PROTOCOL_VERSION){ed_result(BB_ED_MSG_REJECT,seq,BB_ED_RESULT_NOT_SUPPORTED);return;}editor.replay_valid=0;editor.connected=1;ed_begin(BB_ED_MSG_HELLO_REPLY,seq);ed_byte(BB_ED_PROTOCOL_VERSION);ed_byte(BB_ED_PRODUCT_BB_BOB);ed14(SW_BOB_REVISION);ed32(0x424f4231u);ed_byte(112);ed_byte(0x45);ed14(63);ed14(0);ed14(0);ed_end();return;}
  if(type==BB_ED_MSG_SNAPSHOT_BEGIN){if(n){ed_result(BB_ED_MSG_REJECT,seq,BB_ED_RESULT_REFUSED);return;}ed_send_snapshot(seq);return;}
  if(type==BB_ED_MSG_PING){if(n){ed_result(BB_ED_MSG_REJECT,seq,BB_ED_RESULT_REFUSED);return;}ed_begin(BB_ED_MSG_PONG,seq);ed_end();return;}
  if(type==BB_ED_MSG_TX_BEGIN){if(!editor.connected||n!=7u||editor.tx_open){ed_result(BB_ED_MSG_REJECT,seq,BB_ED_RESULT_REFUSED);return;}uint32_t base=ed_read28(p);if(base&&base!=editor.revision){ed_begin(BB_ED_MSG_CONFLICT,seq);ed32(editor.revision);ed_end();return;}editor.domain=p[4];editor.tx_id=ed_read14(p+5);editor.tx_open=1;editor.staged_valid=0;ed_result(BB_ED_MSG_ACK,seq,BB_ED_RESULT_OK);return;}
@@ -106,5 +119,13 @@ static void bob_editor_service(void){
     slot before sending any reply. Copy first so a new incoming packet cannot
     overwrite this command. */
  if(length>sizeof copy){ota_frame_done();return;}
- memcpy(copy,frame,length);ota_frame_done();ed_rx(copy+5u,(unsigned)(length-5u));
+ memcpy(copy,frame,length);ota_frame_done();
+ if(editor.replay_valid&&editor.last_request_len==length&&!memcmp(copy,editor.last_request,length)){
+  (void)ota_wire_send(editor.last_reply,editor.last_reply_len);return;
+ }
+ editor.caching=copy[5]==BB_ED_MSG_TX_BEGIN||copy[5]==BB_ED_MSG_SET||
+                copy[5]==BB_ED_MSG_TX_COMMIT||copy[5]==BB_ED_MSG_TX_ABORT||
+                copy[5]==BB_ED_MSG_PLAY||copy[5]==BB_ED_MSG_STOP||copy[5]==BB_ED_MSG_CUE;
+ if(editor.caching){memcpy(editor.pending_request,copy,length);editor.pending_len=(uint8_t)length;}
+ ed_rx(copy+5u,(unsigned)(length-5u));editor.caching=0;
 }
