@@ -1,0 +1,36 @@
+DEVICE FM-1_103101 Big Beat FM-1 MIDI
+PACKAGE FM-1_92361045 861f48e0da129fcf7360fcb1623a13a0ef2872451a3c63e0c0d3675232049326 logical bytes 1056657
+RECOVERY same-unit REC/OCT independent route; retained return package checked separately
+starting the update on FM-1_103101
+checking the package (1 reads)[Kchecking the package (2 reads)[Kchecking the package (3 reads)[Kchecking the package (4 reads)[Kchecking the package (5 reads)[Kchecking the package (6 reads)[Kchecking the package (7 reads)[Kchecking the package (8 reads)[Kchecking the package (9 reads)[Kchecking the package (10 reads)[Kchecking the package (11 reads)[Kchecking the package (12 reads)[Kchecking the package (13 reads)[Kchecking the package (14 reads)[Kchecking the package (15 reads)[Kchecking the package (16 reads)[Kchecking the package (17 reads)[Kchecking the package (18 reads)[K
+switching to update mode
+Traceback (most recent call last):
+  File "/Volumes/Orange Base/Codex Working Cache/tmp/BB-BOB-NEXT-AUDIT-20261202/firmware-r43/tools/fm1_native_install.py", line 158, in <module>
+    sys.exit(main())
+  File "/Volumes/Orange Base/Codex Working Cache/tmp/BB-BOB-NEXT-AUDIT-20261202/firmware-r43/tools/fm1_native_install.py", line 151, in main
+    ota_product = up.install(dev, image, product, ota.Progress(sys.stdout))
+  File "/Volumes/Orange Base/Codex Workspaces/bb1-22-release-20261110/tools/fm1_install.py", line 438, in install
+    ota = dev if dev.id.loader else self.check(dev, image, step)
+  File "/Volumes/Orange Base/Codex Workspaces/bb1-22-release-20261110/tools/fm1_install.py", line 396, in check
+    ota = self.wait_for(lambda i: i.loader and model_of(i.text) == model, DELAY["wait_loader"])
+  File "/Volumes/Orange Base/Codex Workspaces/bb1-22-release-20261110/tools/fm1_install.py", line 342, in wait_for
+    dev = self.find(want, only_port=False)
+  File "/Volumes/Orange Base/Codex Workspaces/bb1-22-release-20261110/tools/fm1_install.py", line 298, in find
+    names = self.backend.input_names()
+  File "/Volumes/Orange Base/Codex Working Cache/tmp/BB-BOB-NEXT-AUDIT-20261202/firmware-r43/tools/fm1_native_install.py", line 108, in input_names
+    return ["Big Beat FM-1 MIDI"] if self.pair() else []
+  File "/Volumes/Orange Base/Codex Working Cache/tmp/BB-BOB-NEXT-AUDIT-20261202/firmware-r43/tools/fm1_native_install.py", line 95, in pair
+    inv = self.inventory()
+  File "/Volumes/Orange Base/Codex Working Cache/tmp/BB-BOB-NEXT-AUDIT-20261202/firmware-r43/tools/fm1_native_install.py", line 92, in inventory
+    return json.loads(subprocess.check_output([BRIDGE, "list"], timeout=5))
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/subprocess.py", line 424, in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/subprocess.py", line 507, in run
+    stdout, stderr = process.communicate(input, timeout=timeout)
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/subprocess.py", line 1134, in communicate
+    stdout, stderr = self._communicate(input, endtime, timeout)
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/subprocess.py", line 1980, in _communicate
+    self._check_timeout(endtime, orig_timeout, stdout, stderr)
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/subprocess.py", line 1178, in _check_timeout
+    raise TimeoutExpired(
+subprocess.TimeoutExpired: Command '['/Volumes/Orange Base/Codex Working Cache/tmp/BB-BOB-NEXT-AUDIT-20261202/firmware-r43/build/host/fm1-coremidi-bridge', 'list']' timed out after 5 seconds

@@ -1,0 +1,36 @@
+{
+  "started": 1796235401.9359071,
+  "identity_expected": "FM-1_92361045",
+  "events": [
+    {
+      "at": 1796235405.4527428,
+      "name": "final_stop",
+      "telemetry": {
+        "uptime_ms": 236094,
+        "halves": 81043,
+        "peak_ticks": 7601,
+        "over_budget": 0,
+        "dma_misses": 0,
+        "entry_peak": 69667,
+        "mask_peak": 170,
+        "user_stack": 1180,
+        "irq_stack": 336,
+        "usb_resets": 1,
+        "usb_rx": 82,
+        "usb_tx": 81,
+        "usb_state": 3,
+        "boot": 16777216,
+        "playing": 0,
+        "master": 0,
+        "midi_usb_in": 0,
+        "midi_trs_in": 0,
+        "midi_drops": 0,
+        "epoch": 0,
+        "epoch_ms": 0
+      }
+    }
+  ],
+  "errors": [
+    "USB reply timeout; sent=f07d424202f7 seen=[]"
+  ]
+}

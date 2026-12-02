@@ -1,5 +1,7 @@
 # BB-BOB R45 foundation candidate — 2 December 2026
 
+**Later hardware update:** the final package was installed and tested over native USB, then returned to Big Beat Build 101. Three muted timing windows passed; editor reliability did not. See `R45-NATIVE-HARDWARE-RESULTS.md` for the current decision. The earlier attempt below is retained as history.
+
 ## Decision
 
 R45 is an **offline-built private candidate**, not a hardware-qualified or public release. It folds the applicable editor-ingress repair from `Shared-Firmware-Foundation-2026-12-02.zip` (attachment SHA-256 `d082280454fe92453d0eb3abc80ada119784ab3e40ae6157e965b5a30910c177`) into R44's measured RAM-audio build. Public R37 and its installer remain separate. The ZIP's F01–F17 matrix was reconciled in `R44-CODE-AUDIT.md`; an issue in another product was not assumed to exist in BB-BOB.
