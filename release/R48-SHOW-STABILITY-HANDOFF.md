@@ -2,7 +2,7 @@
 
 ## Status
 
-R48 is built and checked offline. It has **not** been installed or tested on an FM-1. Joe reports that the shared unit is still running the R47 BB-BOB install; the generic `Felucca` USB label is not a firmware identity. Compás holds the shared device lease during this preparation. Public R37 and the installed R47 package are unchanged.
+R48 is built and installed on the shared FM-1. Its normal USB updater transfer started from the independently checked Compás 1.4 EN identity `FM-1_92210004`; the unit now replies `FM-1_92361048` at USB location `0x01100000`. The generic `Felucca` USB product string is not a firmware identity. Public R37 is unchanged. R48 has passed muted playback timing and bank-readiness checks. Joe's physical visual and button-light verdict is still pending, so this is a hardware-tested candidate rather than a public release.
 
 Full R48 candidate: `BB-BOB-r48-show-stability-candidate.fwsc`, 1,056,677 bytes, SHA-256 `272bb03b7f561d0a4d126cd53b0d6a6635fbd135c9ac8206e097d9a468e254bf`, runtime identity `FM-1_92361048`.
 
@@ -22,6 +22,10 @@ The room source PNGs are 240 × 240, but the registered bank stores the full roo
 - `make test` passed the 50-song Dance Hall, animation, bank, package loader, OTA route, USB queue and identity checks. The sanitized native-art render passed. The independent base FWSC verifier checked app, loader, all CRCs and padding; the full-package verifier checked identity and all three banks.
 - Renderer captures from the real packed art: `r48-review/hall-00.png`, `r48-review/hall-01.png`, `r48-review/studio-00.png`, `r48-review/crew-in-room-00.png`, `r48-review/door-03.png`.
 
-## Remaining physical check
+## Physical result, 3 December 2026
 
-After the Compás owner explicitly releases the shared lease, identify the unit through the ordinary updater, confirm its independent recovery gesture and the retained return path, then install this exact R48 package for a bounded timing/listening session. Check the crew and dancers on the 240 × 240 screen, and observe HOME, PLAY, FX and FILL LEDs through multiple bars. The host trace does not settle the reported physical HOME/PLAY flicker. Record the exact runtime identity and audio/USB counters before calling R48 qualified. No R48 write has been attempted in this handoff.
+- The shared lease was explicitly handed over by Compás and Big Beat. The same-unit independent WL80 ROM recovery route and the retained compatible Compás 1.4 package were checked before writing. The normal updater wrote the exact R48 FWSC; no bootloader or protected head was intentionally written. The installed runtime reports `FM-1_92361048`.
+- A 180-second remote-PLAY run completed with MASTER at zero and STOP at the end. Final telemetry: 62,051 audio halves, peak 63,623 ticks, **zero over-budget halves, zero DMA misses**, USB state 3, no MIDI drops, playback stopped, MASTER zero. The full 30-second sample series and error-free transcript are in `R48-REMOTE-PLAY-HARDWARE.json`.
+- The runtime's USB serial `bbstat` returned `bank_rc 0`, `boot_timbre 1`, `boot_art 1`, and `bank_held 0`, confirming both bank classes were accepted after boot.
+- The test harness initially retained the R47 identity guard. It was corrected to R48 **before** physical playback. No incorrect-identity test was run.
+- Physical viewing is still needed for the crew/dancers on the 240 × 240 screen and HOME, PLAY, FX and FILL LEDs over multiple bars. The host LED trace does not settle Joe's reported physical HOME/PLAY flicker. Listening was not performed in the muted timing run. R48 is left installed and stopped for Joe's review; there has been no restore.
