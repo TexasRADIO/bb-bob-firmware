@@ -2,7 +2,7 @@
 
 ## Status
 
-R48 is built and installed on the shared FM-1. Its normal USB updater transfer started from the independently checked Compás 1.4 EN identity `FM-1_92210004`; the unit now replies `FM-1_92361048` at USB location `0x01100000`. The generic `Felucca` USB product string is not a firmware identity. Public R37 is unchanged. R48 has passed muted playback timing and bank-readiness checks. Joe's physical visual and button-light verdict is still pending, so this is a hardware-tested candidate rather than a public release.
+R48 is built and installed on the shared FM-1. Its normal USB updater transfer started from the independently checked Compás 1.4 EN identity `FM-1_92210004`; the unit now replies `FM-1_92361048` at USB location `0x01100000`. The generic `Felucca` USB product string is not a firmware identity. Public R37 is unchanged. R48 passed its muted playback observation and bank-readiness checks, but Joe reports that physical button flashing remains. R48 is not qualified for public release.
 
 Full R48 candidate: `BB-BOB-r48-show-stability-candidate.fwsc`, 1,056,677 bytes, SHA-256 `272bb03b7f561d0a4d126cd53b0d6a6635fbd135c9ac8206e097d9a468e254bf`, runtime identity `FM-1_92361048`.
 
@@ -25,7 +25,7 @@ The room source PNGs are 240 × 240, but the registered bank stores the full roo
 ## Physical result, 3 December 2026
 
 - The shared lease was explicitly handed over by Compás and Big Beat. The same-unit independent WL80 ROM recovery route and the retained compatible Compás 1.4 package were checked before writing. The normal updater wrote the exact R48 FWSC; no bootloader or protected head was intentionally written. The installed runtime reports `FM-1_92361048`.
-- A 180-second remote-PLAY run completed with MASTER at zero and STOP at the end. Final telemetry: 62,051 audio halves, peak 63,623 ticks, **zero over-budget halves, zero DMA misses**, USB state 3, no MIDI drops, playback stopped, MASTER zero. The full 30-second sample series and error-free transcript are in `R48-REMOTE-PLAY-HARDWARE.json`.
+- A 180-second muted observation completed with STOP at the end. The selected song played through 120 seconds and ended naturally before the 150-second sample; the last 30–60 seconds were stopped. Final telemetry: 62,051 audio halves including the stopped tail, peak 63,623 ticks, **zero over-budget halves, zero DMA misses**, USB state 3, no MIDI drops, playback stopped, MASTER zero. The full 30-second sample series and error-free transcript are in `R48-REMOTE-PLAY-HARDWARE.json`.
 - The runtime's USB serial `bbstat` returned `bank_rc 0`, `boot_timbre 1`, `boot_art 1`, and `bank_held 0`, confirming both bank classes were accepted after boot.
 - The test harness initially retained the R47 identity guard. It was corrected to R48 **before** physical playback. No incorrect-identity test was run.
-- Physical viewing is still needed for the crew/dancers on the 240 × 240 screen and HOME, PLAY, FX and FILL LEDs over multiple bars. The host LED trace does not settle Joe's reported physical HOME/PLAY flicker. Listening was not performed in the muted timing run. R48 is left installed and stopped for Joe's review; there has been no restore.
+- Joe viewed the R48 unit and reports the button flashing remains. The logical LED trace did not capture that physical fault. Listening was not performed in the muted timing run. R48 is not qualified for release. It was left installed and stopped after this test, pending the R49 LED scan diagnosis; there has been no restore.

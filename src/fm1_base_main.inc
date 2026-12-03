@@ -186,6 +186,13 @@ void fm1_timer5_irq(void) {
 }
 __attribute__((section(".text.ram_bridge"))) void fm1_alnk0_irq(void) {
  uint32_t start=fm1_ticks();
+ /* Audio outranks TIMER5's LED scan. If it interrupts a selected column,
+    leaving the LED row driven for the whole audio half turns a 100 us pulse
+    into a visible millisecond-scale flash. Blank only the LED row drivers;
+    TIMER5 resumes its normal matrix scan when the render finishes. These are
+    direct GPIO writes before the render, with no scan-service call. */
+ FM1_PR(FM1_PA, FM1_OUT) &= ~((1u<<9)|(1u<<10));
+ FM1_PR(FM1_PH, FM1_OUT) &= ~((1u<<6)|(1u<<9));
  in_audio=1;
  uint8_t pending=fm1_audio_pending();fm1_audio_ack_aux(pending);
  if(pending&FM1_AUDIO_HALF) {

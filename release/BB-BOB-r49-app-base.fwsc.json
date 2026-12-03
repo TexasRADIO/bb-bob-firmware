@@ -1,0 +1,15 @@
+{
+  "schema": "bb-bob-full-install-app-package/v1",
+  "file": "BB-BOB-r49-app-base.fwsc",
+  "bytes": 610213,
+  "sha256": "d17c87f3173abfd1975c290c301822a52d3ea0d2837d469f7ebee56acc6b27c4",
+  "app_bytes": 563248,
+  "app_sha256": "7e0b147404493db4dd8971c0ecacbef3871b2391b6706d00c1df406d9ccb16c4",
+  "product": "FM-1_92361049",
+  "display": "BB-BOB R49",
+  "loader_sha256": "08f51572507d23f812fc027e9c56edf1d8a26ab38f970afcb441f636575bb938",
+  "device_contacted": false,
+  "banks_in_fwsc": false,
+  "install_permitted": false,
+  "packaging_input_only": true
+}
