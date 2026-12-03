@@ -173,8 +173,9 @@ void fm1_timer5_irq(void) {
  fm1_timer5_ack();fm1_input_tick();acc+=now-last;last=now;
  while(acc>=24000) {acc-=24000;milliseconds++;}
  fm1_ms=milliseconds;
- /* USB: 2 kHz from this 10 kHz tick, all SIE traffic here. TIMER5 is below
-    audio, so audio may preempt this poll; it can no longer delay audio entry. */
+ /* USB/TRS: every fifth tick, 2 kHz in SAFE MODE or 1 kHz in normal mode.
+    When this IRQ preempts audio, in_audio defers the transport poll so only
+    the short matrix scan runs at higher priority. */
  if(++sub>=5u)sub=0;
  if(sub==0)owed|=1u;                         /* 2 kHz USB */
  if(sub==2)owed|=2u;                         /* 2 kHz TRS MIDI: <= ~7 bytes per call at 31250 baud */
@@ -186,11 +187,9 @@ void fm1_timer5_irq(void) {
 }
 __attribute__((section(".text.ram_bridge"))) void fm1_alnk0_irq(void) {
  uint32_t start=fm1_ticks();
- /* Audio outranks TIMER5's LED scan. If it interrupts a selected column,
-    leaving the LED row driven for the whole audio half turns a 100 us pulse
-    into a visible millisecond-scale flash. Blank only the LED row drivers;
-    TIMER5 resumes its normal matrix scan when the render finishes. These are
-    direct GPIO writes before the render, with no scan-service call. */
+ /* Blank the LED row at audio entry. This also bounds the pulse if a scan
+    was interrupted just before the renderer began. TIMER5 resumes the
+    matrix scan when the render finishes. */
  FM1_PR(FM1_PA, FM1_OUT) &= ~((1u<<9)|(1u<<10));
  FM1_PR(FM1_PH, FM1_OUT) &= ~((1u<<6)|(1u<<9));
  in_audio=1;
@@ -449,9 +448,12 @@ void fm1_cstart(void) {
  sw_platform_reset(&stats,milliseconds);sw_profile_reset(&band.profile);
  #endif
  bb_selftest_init(&bb_test);
- /* Audio must outrank the 10 kHz scan/USB poll.  The former 3/4 ordering let
-    TIMER5 hold off an audio half for almost one whole 2.9 ms period. */
- fm1_audio_init(dma,SW_HALF_FRAMES*2,isr_alnk0,4);usb_start();uart_midi_init();fm1_timer5_start(isr_timer5,3);
+ /* Five-kilohertz scan gives the matrix a regular, >400 Hz frame while
+    bounding the number of high-priority scans per 128-frame audio half.
+    The read-only R50 counters measured the old audio-first scan collapsing
+    from 9.2 kHz stopped to 4.1 kHz during playback. */
+ fm1_audio_init(dma,SW_HALF_FRAMES*2,isr_alnk0,3);usb_start();uart_midi_init();fm1_timer5_start(isr_timer5,4);
+ FM1_T5_PRD=1200u;
  fm1_guard_lock_top();fm1_irq_enable_all();
  uint32_t screen_time=0,adc_time=0,stack_time=0;
  bb_hold hold={0,0};

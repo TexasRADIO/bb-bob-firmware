@@ -1,11 +1,11 @@
 {
   "schema": "bb-bob-identity/v1",
   "display_name": "BB-BOB",
-  "revision": 50,
-  "version": "R50",
-  "display_version": "BB-BOB R50",
-  "product_id": "FM-1_92361050",
+  "revision": 51,
+  "version": "R51",
+  "display_version": "BB-BOB R51",
+  "product_id": "FM-1_92361051",
   "family_id": "92361",
   "reservation_status": "Unique BB-BOB package identity",
-  "package_name": "BB-BOB-r50-scan-diagnostic.fwsc"
+  "package_name": "BB-BOB-r51-priority-scan-candidate.fwsc"
 }
