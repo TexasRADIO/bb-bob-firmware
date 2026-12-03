@@ -10,8 +10,10 @@ and the full muted timing run recorded no audio deadline misses or DMA misses.
 Joe listened and found the sound fine, accepted the video for this update, and
 confirmed that the HOME/PLAY/FILL flashing was resolved. See
 [the unit record](release/R51-UNIT-RESULT.md) and
-[the release notes](release/R51-RELEASE-NOTES.md). The package is prepared for
-publication; this checkout does not claim the website or GitHub release is live.
+[the release notes](release/R51-RELEASE-NOTES.md). R51 is published in the
+[GitHub release](https://github.com/TexasRADIO/bb-bob-firmware/releases/tag/r51),
+on the [BB-BOB website](https://thebigbeat.app/bb-bob/) and through its
+[browser installer](https://thebigbeat.app/bb-bob/install/).
 
 ## Previous R41 work
 
@@ -25,7 +27,7 @@ Read [the clock/flash/return findings](docs/R40-CLOCK-AND-RETURN.md). Private ca
 
 Compiled development candidate; public release remains R37. Read [the build and verification notes](docs/R39-ART-CANDIDATE.md). New grandfather-clock artwork is omitted per Joe’s review.
 
-# Public R37 baseline notes
+# Historical R37 baseline notes
 
 BB-BOB is a Western swing bandstand for the M-VAVE FM-1. Choose one of50 tunes, generate an original, cue the band and bring in acid bass and drum-machine beats with Then / Now.
 

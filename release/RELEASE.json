@@ -16,11 +16,11 @@
   "banks_in_fwsc": true,
   "revision": 51,
   "peak_context_diagnostic": false,
-  "candidate": true,
+  "candidate": false,
   "hardware_tested": true,
   "hardware_qualified": true,
   "hardware_result": "Exact R51 package booted with all banks ready. A 180.2-second muted run recorded zero over-budget halves, DMA misses and MIDI drops; stable 5 kHz matrix scan; Joe confirmed HOME/PLAY/FILL flashing resolved and later accepted the audible sound and video.",
-  "public_release": false,
+  "public_release": true,
   "render_placement": "RAMTEXT",
   "listening_review": "Joe heard the installed R51 sound and found it fine; accepted the video for this release update on 2026-12-03.",
   "source_build_note": "Release filename is a byte-identical copy of the hardware-tested candidate. A fresh target rebuild was not used because local Docker access was denied."

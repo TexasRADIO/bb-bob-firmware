@@ -16,4 +16,4 @@ The exact full package is `BB-BOB-r51-full.fwsc` (SHA-256 `f6a693e63a9d8a4ccff9d
 
 ## Release coordination
 
-The site installer and browser player must use this same identity and the three matching banks. Publication status is tracked separately from the physical qualification; this file does not claim that the website or GitHub release has been updated.
+The [site installer](https://thebigbeat.app/bb-bob/install/) and [browser player](https://thebigbeat.app/bb-bob/) now use this identity and the three matching banks. The [GitHub release](https://github.com/TexasRADIO/bb-bob-firmware/releases/tag/r51) contains the same full package. The website deployment checked 12 installer assets and 61 player files by SHA-256 after publication, and confirmed BB1, Compás and Elite installer pages remained unchanged.
