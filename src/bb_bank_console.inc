@@ -89,6 +89,27 @@ static int bb_bank_exec(const char *p, void (*stop)(void), uint32_t playing, uin
 {
     uint32_t rc = 2u;
     if (bb_con_word(&p, "bbstat")) { if (bb_con_end(p)) rc = 0; bb_bank_reply(rc); return 1; }
+    if (bb_con_word(&p, "bbscan")) {
+        static const char *const bins[FM1_GAP_BINS] = {
+            "gap0", "gap1", "gap2", "gap3", "gap4", "gap5", "gap6", "gap7"
+        };
+        uint32_t frames, ticks, gap, cost, histogram[FM1_GAP_BINS];
+        if (!bb_con_end(p)) { bb_con_kv("scan_rc", 2u); return 1; }
+        uint32_t mark = critical_begin();
+        frames = fm1_in.frames;
+        ticks = fm1_in_stat.ticks;
+        gap = fm1_in_stat.gap_max;
+        cost = fm1_in_stat.cost_max;
+        for (uint32_t i = 0; i < FM1_GAP_BINS; i++) histogram[i] = fm1_in_stat.gap_hist[i];
+        critical_end(mark);
+        bb_con_kv("scan_rc", 0u);
+        bb_con_kv("scan_frames", frames);
+        bb_con_kv("scan_ticks", ticks);
+        bb_con_kv("scan_gap_max", gap);
+        bb_con_kv("scan_cost_max", cost);
+        for (uint32_t i = 0; i < FM1_GAP_BINS; i++) bb_con_kv(bins[i], histogram[i]);
+        return 1;
+    }
     if (bb_con_word(&p, "bbid")) {
 #ifdef SW_BOB_FULL_SHA
         if (!bb_con_end(p)) goto reply;

@@ -1,0 +1,15 @@
+{
+  "schema": "bb-bob-full-install-app-package/v1",
+  "file": "BB-BOB-r50-app-base.fwsc",
+  "bytes": 610213,
+  "sha256": "87d4b23e285099a2040aded0a87a1d7fdf2a9ad011f42144df6e995dfbdc5ff3",
+  "app_bytes": 563640,
+  "app_sha256": "3d3c2091311e73bfa8162a7c2e9feb4f44a6a8962747fd3b818aff8f1d5e7faf",
+  "product": "FM-1_92361050",
+  "display": "BB-BOB R50",
+  "loader_sha256": "08f51572507d23f812fc027e9c56edf1d8a26ab38f970afcb441f636575bb938",
+  "device_contacted": false,
+  "banks_in_fwsc": false,
+  "install_permitted": false,
+  "packaging_input_only": true
+}
