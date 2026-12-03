@@ -17,9 +17,9 @@
   "revision": 49,
   "peak_context_diagnostic": false,
   "candidate": true,
-  "hardware_tested": false,
+  "hardware_tested": true,
   "hardware_qualified": false,
-  "hardware_result": "Offline LED scan candidate; FM-1 not yet contacted for R49.",
+  "hardware_result": "Installed on FM-1_92361048; 180-second muted observation had zero audio misses, but Joe still saw HOME/PLAY/FILL LEDs flash during playback. R49 is rejected for release.",
   "public_release": false,
   "render_placement": "RAMTEXT"
 }

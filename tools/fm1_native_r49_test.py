@@ -26,6 +26,7 @@ def run():
             device.link.close()
         raise RuntimeError("R49 identity absent or changed")
     link = device.link
+    stop_confirmed = False
     try:
         wire.base(link, 2)  # STOP and latch MASTER zero before any remote start.
         event("boot", identity=device.id.text, app_identity=wire.base(link, 1)[5:-1].decode("ascii", "replace"),
@@ -62,13 +63,16 @@ def run():
               ingress=wire.stats(link))
         if final["playing"] or final["master"]:
             raise RuntimeError("final STOP did not mute the band")
+        stop_confirmed = True
+        event("final_stop", telemetry=final)
     finally:
-        try:
-            wire.base(link, 2)
-            event("final_stop", telemetry=wire.telemetry(link))
-        except Exception as exc:
-            wire.record["errors"].append("final STOP: " + str(exc))
-            wire.persist()
+        if not stop_confirmed:
+            try:
+                wire.base(link, 2)
+                event("recovery_stop", telemetry=wire.telemetry(link))
+            except Exception as exc:
+                wire.record["errors"].append("recovery STOP: " + str(exc))
+                wire.persist()
         link.close()
 
 
