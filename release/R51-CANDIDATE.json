@@ -17,9 +17,9 @@
   "revision": 51,
   "peak_context_diagnostic": false,
   "candidate": true,
-  "hardware_tested": false,
+  "hardware_tested": true,
   "hardware_qualified": false,
-  "hardware_result": "Offline package and target build only; physical test pending.",
+  "hardware_result": "Exact R51 package installed and booted on FM-1 at 0x01100000. Stopped and muted playback each held about 5,000 matrix ticks/s; Joe reports the linked HOME/PLAY/FILL flashing resolved. A 180-second muted run recorded zero over-budget halves, DMA misses and MIDI drops. Final STOP and MASTER zero verified. Audible listening and public release review remain open.",
   "public_release": false,
   "render_placement": "RAMTEXT"
 }

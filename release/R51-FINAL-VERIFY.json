@@ -1,0 +1,10 @@
+{
+  "passed": true,
+  "product": "FM-1_92361051",
+  "package_sha256": "f6a693e63a9d8a4ccff9d7b0d7a9a968ef377ea0a199c373fd40021f1579d027",
+  "app_sha256": "134cf7bfd4841b79da50a70da4fd9d03d4dc33aec5150669039b7a62a39f60ae",
+  "loader_sha256": "08f51572507d23f812fc027e9c56edf1d8a26ab38f970afcb441f636575bb938",
+  "timbres_sha256": "37cef61ad3d458bfdcfddced93dea3bb41bc530dde6d49067fd35cea8320e4de",
+  "art_sha256": "05a66dee28cdc3d4ba4e5696236ee069b4473695803dd0d775e0224bb7c09403",
+  "device_contacted": false
+}
