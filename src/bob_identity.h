@@ -2,10 +2,10 @@
 #ifndef SW_BOB_IDENTITY_H
 #define SW_BOB_IDENTITY_H
 #define SW_BOB_DISPLAY_NAME "BB-BOB"
-#define SW_BOB_VERSION "R46"
-#define SW_BOB_DISPLAY_VERSION "BB-BOB R46"
-#define SW_BOB_PRODUCT_ID "FM-1_92361046"
-#define SW_BOB_REVISION 46u
+#define SW_BOB_VERSION "R47"
+#define SW_BOB_DISPLAY_VERSION "BB-BOB R47"
+#define SW_BOB_PRODUCT_ID "FM-1_92361047"
+#define SW_BOB_REVISION 47u
 extern char sw_bob_app_sha_prefix[9];
 void sw_bob_hash_application(const unsigned char *, unsigned int, void (*)(void));
 #endif

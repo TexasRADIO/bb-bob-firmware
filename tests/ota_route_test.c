@@ -1,4 +1,4 @@
-/* The foreground updater must not swallow editor frames between polls. */
+/* A retired editor frame must not block the foreground updater. */
 #include <assert.h>
 #include <stdint.h>
 #include <string.h>
@@ -22,8 +22,7 @@ static void ota_commit(const uint8_t *parm){(void)parm;assert(0);}
 int main(void){
  static const uint8_t editor_frame[]={0,0x22,0x24,0x35,0x05,0x10,0,7,0};
  memcpy(incoming,editor_frame,sizeof editor_frame);incoming_len=sizeof editor_frame;pending=1;
- ota_service();assert(pending&&reply_len==0);
- ota_frame_done();
+ ota_service();assert(!pending&&reply_len==0);
  uint8_t raw[]={0,0x59,0x11,0,0,0,0xff};
  incoming_len=ota_pack7(raw,sizeof raw,incoming);pending=1;
  ota_service();assert(!pending&&reply_len>0&&reply[0]==0xf0&&reply[reply_len-1]==0xf7);

@@ -160,14 +160,8 @@ static uint32_t ota_take(void)
 /* main loop, outside a session: answer handshakes */
 static void ota_service(void)
 {
-    const uint8_t *p;
-    uint32_t n;
-    /* The editor is serviced before bb_service. If its next frame arrives
-       between those two polls, leave it in the single USB slot for the next
-       editor poll instead of consuming it as an invalid updater message. */
-    if (ota_frame_get(&p, &n) && n >= 5u && p[0] == 0 && p[1] == 0x22 &&
-        p[2] == 0x24 && p[3] == 0x35 && p[4] == 0x05)
-        return;
+    /* Unknown SysEx, including frames from retired editor hosts, must be
+       released so a later updater handshake can use the one USB input slot. */
     uint32_t d = ota_take();
     if (d == 7u && ota_dec[2] == 0x11)
         ota_reply_identity();

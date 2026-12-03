@@ -1,12 +1,12 @@
 .PHONY: package verify test
 
-BASE_PACKAGE ?= release/BB-BOB-r45-app-base.fwsc
+BASE_PACKAGE ?= release/BB-BOB-r47-app-base.fwsc
 TIMBRES ?= release/timbres.bank
 ART ?= release/art.bank
 VOICE ?= release/voice.bank
-LOADER ?= build/r45-foundation/loader.bin
-OUTPUT ?= release/BB-BOB-r45-editor-queue-candidate.fwsc
-RELEASE_MANIFEST ?= release/R45-CANDIDATE.json
+LOADER ?= build/r47-no-editor/loader.bin
+OUTPUT ?= release/BB-BOB-r47-no-editor-candidate.fwsc
+RELEASE_MANIFEST ?= release/R47-CANDIDATE.json
 
 package:
 	PYTHONDONTWRITEBYTECODE=1 python3 tools/embed_banks.py \
@@ -21,10 +21,6 @@ build/host/dance-hall-test: tests/dance_hall_test.c $(wildcard src/*.[ch]) build
 	mkdir -p build/host
 	$(CC) -std=c11 -O2 -ffp-contract=off -Wall -Wextra -Werror -Wno-unused-function -Wno-misleading-indentation -DSW_WITH_CUE=1 -DSW_WITH_ART=1 -DSW_TARGET_SCORE_SMALL=1 -Ibuild/host -Ibuild/target-base-machine -Isrc -Ibuild tests/dance_hall_test.c src/swing.c src/panel.c src/showbill.c src/display.c src/art_bank.c src/art2.c src/bank.c src/rodeo.c src/bob_identity.c -lm -o $@
 
-build/host/editor-test: tests/editor_test.c src/editor.inc src/editor_gen.h src/swing.h src/panel.h
-	mkdir -p build/host
-	$(CC) -std=c11 -Wall -Wextra -Werror -Wno-unused-function -Isrc tests/editor_test.c -o $@
-
 build/host/ota-route-test: tests/ota_route_test.c src/bb_ota.inc
 	mkdir -p build/host
 	$(CC) -std=c11 -O2 -Wall -Wextra -Werror -Wno-unused-function -Isrc tests/ota_route_test.c -o $@
@@ -33,12 +29,11 @@ build/host/sysex-queue-test: tests/sysex_queue_test.c src/bb_sysex_queue.h
 	mkdir -p build/host
 	$(CC) -std=c11 -O2 -Wall -Wextra -Werror -Isrc tests/sysex_queue_test.c -o $@
 
-test: verify build/host/art2-test build/host/dance-hall-test build/host/editor-test build/host/ota-route-test build/host/sysex-queue-test build/host/master-show-test build/host/flash-id-test build/host/animation-bank-test
+test: verify build/host/art2-test build/host/dance-hall-test build/host/ota-route-test build/host/sysex-queue-test build/host/master-show-test build/host/flash-id-test build/host/animation-bank-test
 	build/host/dance-hall-test
 	mkdir -p build/host
 	$(CC) -std=c11 -Wall -Wextra -Werror -Wno-unused-function -O2 tests/loader_test.c -o build/host/loader-test
 	build/host/loader-test "$(BASE_PACKAGE)" "$(OUTPUT)"
-	build/host/editor-test
 	build/host/ota-route-test
 	build/host/sysex-queue-test
 	build/host/master-show-test
