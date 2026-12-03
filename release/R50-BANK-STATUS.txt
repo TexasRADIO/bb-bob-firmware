@@ -1,0 +1,9 @@
+bank_rc 0
+bank_state 0
+bank_target 0
+bank_next 0
+bank_held 0
+bank_mask 0
+bank_bytes 81920
+boot_timbre 1
+boot_art 1

@@ -17,9 +17,9 @@
   "revision": 50,
   "peak_context_diagnostic": false,
   "candidate": true,
-  "hardware_tested": false,
+  "hardware_tested": true,
   "hardware_qualified": false,
-  "hardware_result": "Read-only LED scan diagnostic package; FM-1 not yet contacted for R50.",
+  "hardware_result": "Read-only R50 scan diagnostics confirmed playback-dependent matrix starvation: stopped 9,239 ticks/s, clean playing 4,137\u20134,175 ticks/s; physical flashing persists. Diagnostic only.",
   "public_release": false,
   "render_placement": "RAMTEXT"
 }

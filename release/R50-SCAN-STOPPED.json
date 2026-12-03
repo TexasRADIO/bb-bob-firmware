@@ -1,0 +1,46 @@
+{
+  "phase": "stopped",
+  "seconds": 10.226,
+  "before": {
+    "scan_rc": 0,
+    "scan_frames": 55930,
+    "scan_ticks": 615240,
+    "scan_gap_max": 22992197,
+    "scan_cost_max": 7720,
+    "gap0": 592291,
+    "gap1": 0,
+    "gap2": 22948,
+    "gap3": 0,
+    "gap4": 0,
+    "gap5": 0,
+    "gap6": 0,
+    "gap7": 1
+  },
+  "after": {
+    "scan_rc": 0,
+    "scan_frames": 64519,
+    "scan_ticks": 709715,
+    "scan_gap_max": 22992197,
+    "scan_cost_max": 7720,
+    "gap0": 683242,
+    "gap1": 0,
+    "gap2": 26472,
+    "gap3": 0,
+    "gap4": 0,
+    "gap5": 0,
+    "gap6": 0,
+    "gap7": 1
+  },
+  "frames_per_s": 839.9,
+  "ticks_per_s": 9239.0,
+  "gap_delta": [
+    90951,
+    0,
+    3524,
+    0,
+    0,
+    0,
+    0,
+    0
+  ]
+}

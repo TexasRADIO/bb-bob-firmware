@@ -1,0 +1,46 @@
+{
+  "phase": "playing",
+  "seconds": 30.256,
+  "before": {
+    "scan_rc": 0,
+    "scan_frames": 148959,
+    "scan_ticks": 1638559,
+    "scan_gap_max": 22992197,
+    "scan_cost_max": 57120,
+    "gap0": 1575298,
+    "gap1": 0,
+    "gap2": 58646,
+    "gap3": 583,
+    "gap4": 4017,
+    "gap5": 14,
+    "gap6": 0,
+    "gap7": 1
+  },
+  "after": {
+    "scan_rc": 0,
+    "scan_frames": 161566,
+    "scan_ticks": 1777235,
+    "scan_gap_max": 22992197,
+    "scan_cost_max": 59849,
+    "gap0": 1703544,
+    "gap1": 0,
+    "gap2": 59032,
+    "gap3": 1576,
+    "gap4": 12948,
+    "gap5": 134,
+    "gap6": 0,
+    "gap7": 1
+  },
+  "frames_per_s": 416.7,
+  "ticks_per_s": 4583.5,
+  "gap_delta": [
+    128246,
+    0,
+    386,
+    993,
+    8931,
+    120,
+    0,
+    0
+  ]
+}

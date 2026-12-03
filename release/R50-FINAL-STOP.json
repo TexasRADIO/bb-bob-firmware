@@ -1,0 +1,23 @@
+{
+  "uptime_ms": 304051,
+  "halves": 15778,
+  "peak_ticks": 63625,
+  "over_budget": 0,
+  "dma_misses": 0,
+  "entry_peak": 69667,
+  "mask_peak": 115,
+  "user_stack": 932,
+  "irq_stack": 796,
+  "usb_resets": 1,
+  "usb_rx": 24,
+  "usb_tx": 30,
+  "usb_state": 3,
+  "boot": 16777216,
+  "playing": 0,
+  "master": 0,
+  "midi_usb_in": 0,
+  "midi_trs_in": 0,
+  "midi_drops": 0,
+  "epoch": 2,
+  "epoch_ms": 258273
+}

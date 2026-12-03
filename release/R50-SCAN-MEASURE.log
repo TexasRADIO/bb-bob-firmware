@@ -1,0 +1,14 @@
+Traceback (most recent call last):
+  File "/Volumes/Orange Base/Codex Working Cache/tmp/BB-BOB-NEXT-AUDIT-20261202/firmware-r43/tools/fm1_native_r50_scan.py", line 130, in <module>
+    main()
+  File "/Volumes/Orange Base/Codex Working Cache/tmp/BB-BOB-NEXT-AUDIT-20261202/firmware-r43/tools/fm1_native_r50_scan.py", line 98, in main
+    before = midi("stop")
+  File "/Volumes/Orange Base/Codex Working Cache/tmp/BB-BOB-NEXT-AUDIT-20261202/firmware-r43/tools/fm1_native_r50_scan.py", line 39, in midi
+    result = wire.telemetry(device.link)
+  File "/Volumes/Orange Base/Codex Working Cache/tmp/BB-BOB-NEXT-AUDIT-20261202/firmware-r43/tools/fm1_native_qualify.py", line 73, in telemetry
+    vals = words(base(link, 3))
+  File "/Volumes/Orange Base/Codex Working Cache/tmp/BB-BOB-NEXT-AUDIT-20261202/firmware-r43/tools/fm1_native_qualify.py", line 58, in base
+    reply = frame(link, pkt, lambda p: len(p) >= 6 and list(p[:4]) == BASE[0:4]
+  File "/Volumes/Orange Base/Codex Working Cache/tmp/BB-BOB-NEXT-AUDIT-20261202/firmware-r43/tools/fm1_native_qualify.py", line 52, in frame
+    raise RuntimeError("USB reply timeout; sent=" + bytes(packet).hex() + " seen=" + repr(seen[-3:]))
+RuntimeError: USB reply timeout; sent=f07d424203f7 seen=[]
