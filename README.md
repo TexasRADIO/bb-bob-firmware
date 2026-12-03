@@ -1,9 +1,17 @@
-# BB-BOB R42 conductor cue candidate
+# BB-BOB R51 release package
 
-R42 adds editor control of five live band cues while retaining R41's 50-song
-engine, recorded calls, art and banks. See [the R42 qualification record](docs/R42-CONDUCTOR-CANDIDATE.md).
-The full package is `release/BB-BOB-r42-conductor-candidate.fwsc`. It is an
-offline candidate, not a public release or a physically qualified install.
+R51 is the tested 50-song Dance Hall build for the FM-1. The full package is
+`release/BB-BOB-r51-full.fwsc`; it contains the application, timbre bank,
+show/voice bank and artwork bank. It installs directly on a supported FM-1
+without BB1 as a prerequisite. The USB editor is not part of R51.
+
+On 3 December 2026, R51 booted on the FM-1, its three banks reported ready,
+and the full muted timing run recorded no audio deadline misses or DMA misses.
+Joe listened and found the sound fine, accepted the video for this update, and
+confirmed that the HOME/PLAY/FILL flashing was resolved. See
+[the unit record](release/R51-UNIT-RESULT.md) and
+[the release notes](release/R51-RELEASE-NOTES.md). The package is prepared for
+publication; this checkout does not claim the website or GitHub release is live.
 
 ## Previous R41 work
 
