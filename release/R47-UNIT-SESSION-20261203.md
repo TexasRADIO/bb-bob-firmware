@@ -1,4 +1,14 @@
-# R47 FM-1 session — incomplete install and recovery in progress
+# R47 FM-1 session — full R47 installed; listening review pending
+
+## Update at 13:21 UTC: restored, installed and tested
+
+The old state below describes the failed shortened-package attempt, not the unit now. Joe entered the Mac administrator password locally. M-Flasher read the full 1 MiB flash twice; both reads matched SHA-256 `424abff361f53a25aff373a7470809cf8556f512188d667a1414cc2955dbc800`, and the chip CRC matched. The exact same FM-1 reported flash chip `0x856014`, unit ID `4150353336323716` and bootloader `m-bootloader 2.3-6bc8f45`.
+
+M-Flasher installed the retained Big Beat Build 103 package `061685b3…` with the bootloader and out-of-package banks preserved. It reported 139 changed sectors only in `0x04000–0x8DFFF` and `0x91000–0x91FFF`, verified the write against chip CRC and restarted. The independent CoreMIDI identity probe then returned `FM-1_103103` at the same USB location `0x01100000`.
+
+The corrected full 1 MiB BB-BOB R47 package `659534a2…` then installed through the ordinary USB updater from `FM-1_103103`. The updater completed and confirmed `FM-1_92361047`. The muted remote-PLAY test ran for 180 seconds; the selected tune ended naturally between the 120- and 150-second samples. Across the run the counters remained at zero over-budget audio halves and zero DMA misses. The final STOP left `playing=0` and `master=0`. A separate status query confirmed R47 identity, zero recorded fault, zero MIDI ingress drops and zero USB resets during playback (one reset at boot). Evidence: `R47-REMOTE-PLAY-HARDWARE.json` and `R47-POST-TEST-STATUS.json`.
+
+The FM-1 is now running R47, stopped and muted. Visual and listening checks are pending Joe's reply. The shared lease remains held by PID 11793, and other product tasks remain off USB. Do not treat this as a public release qualification yet.
 
 3 December 2026. The shared FM-1 lease is held by BB-BOB PID 11793. The exact unit is at USB location `0x01100000`. Compás and Big Beat have been told not to open transport while this session is active.
 

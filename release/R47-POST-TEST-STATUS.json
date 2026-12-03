@@ -1,0 +1,57 @@
+{
+  "identity": "FM-1_92361047",
+  "telemetry": {
+    "uptime_ms": 333228,
+    "halves": 108819,
+    "peak_ticks": 63623,
+    "over_budget": 0,
+    "dma_misses": 0,
+    "entry_peak": 69683,
+    "mask_peak": 168,
+    "user_stack": 932,
+    "irq_stack": 796,
+    "usb_resets": 1,
+    "usb_rx": 25,
+    "usb_tx": 46,
+    "usb_state": 3,
+    "boot": 16777216,
+    "playing": 0,
+    "master": 0,
+    "midi_usb_in": 0,
+    "midi_trs_in": 0,
+    "midi_drops": 0,
+    "epoch": 1,
+    "epoch_ms": 17509
+  },
+  "fault_words": [
+    0,
+    0,
+    1509670,
+    1280,
+    0,
+    0,
+    0,
+    481,
+    1129468744,
+    1,
+    0
+  ],
+  "selftest_words": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    4294967295,
+    4294967295,
+    0,
+    0,
+    0
+  ],
+  "ingress": {
+    "completed": 27,
+    "dropped": 0,
+    "overlong": 0,
+    "queued": 0
+  }
+}
