@@ -1,0 +1,9 @@
+# R51 publication handoff — 3 December 2026
+
+The exact hardware-tested firmware is `BB-BOB-r51-full.fwsc`, SHA-256 `f6a693e63a9d8a4ccff9d7b0d7a9a968ef377ea0a199c373fd40021f1579d027`, identity `FM-1_92361051`. The release filename is a byte-identical copy of the candidate used on the FM-1. The matched timbre, voice/show and art banks are inside the FWSC and supplied separately for the browser installer. The USB editor has been removed from the R51 app and current player navigation.
+
+The Orange Base website staging checkout is `/Volumes/Orange Base/Codex Working Cache/tmp/BB-BOB-NO-EDITOR-SITE-20261203`, local commit `702648bbfb37446ca68a784e9bd58e871964dcb0`. Firmware release metadata and browser source are at local commit `140b0c411e5b79adf5785b584ae4aced6813f0df`. Its R51 installer, player, guide, source link and deployment manifests have been prepared. The three-bank installer plan passed stock V15, V16 and BB1 fixture install/return tests; local package, player and platform manifest checks passed. The website checkout uses sparse paths. Its BB-BOB review test imports an intentionally absent `worker/` path and therefore cannot be run in that sparse checkout. The focused tests for available paths passed.
+
+The website staging has **not** been pushed or deployed. The public R37 site and GitHub release must not be described as R51 until the R51 release assets exist and a deployment verifies the live hashes. The website asset-fetch workflow expects the R51 FWSC, source ZIP and `voice.bank` at a GitHub `r51` release URL. Publish those exact assets first, then deploy the staged website change and verify `/bb-bob/` and `/bb-bob/install/` against the release manifests. Update the Firmware Hub listing only after the live installer URL is verified.
+
+No new FM-1 write is required to create the release archive. The shared device lease was released after the R51 test and then taken by Compás for its bounded slot.
