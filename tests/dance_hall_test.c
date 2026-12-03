@@ -32,6 +32,18 @@ int main(void) {
     sw_panel_button(&engine, &panel, SWP_HOME_BUTTON);
     sw_panel_button(&engine, &panel, SWP_PLAY);
     assert(engine.playing);
+    /* Action LEDs advertise a playable control. The audio engine's brief
+       fill flag must not make FX/FILL strobe; HOME and PLAY stay steady. */
+    for (unsigned tick = 1; tick <= 8; ++tick) {
+        engine.tick = tick;
+        engine.fill = tick & 1u;
+        engine.visual_ms = tick * 100u;
+        assert(sw_panel_led(&engine, &panel, SWP_HOME_BUTTON));
+        assert(sw_panel_led(&engine, &panel, SWP_PLAY));
+        assert(sw_panel_led(&engine, &panel, SWP_FX));
+        assert(sw_panel_led(&engine, &panel, 14u + sw_panel_white(0)));
+    }
+    engine.fill = 0;
     for (unsigned i = 0; i < 9; ++i) advance(1000);
     assert(!sw_showbill_panel_visible(&show, &engine, &panel));
     sw_panel_button(&engine, &panel, SWP_FX);

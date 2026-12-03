@@ -288,14 +288,16 @@ uint32_t sw_panel_led(const sw_engine *e,const sw_panel *p,uint32_t id) {
   if(p->page==SWP_BOB)return key>=24||(p->mapped_family==p->family&&p->mapped_bank==p->bank&&p->call_slots[key]!=0xffff);
   if(p->page==SWP_BAND||p->page==SWP_DIRECT||p->page==SWP_KEEPS) {for(uint32_t i=0;i<8;i++)if(key==sw_panel_white(i)) {
     if(p->page==SWP_BAND)return (e->players>>i)&1u;if(p->page==SWP_KEEPS)return p->keeps[i].valid;
-    uint32_t beat=e->playing&&((e->tick?e->tick-1u:0u)&2u)==0; /* toggles show state; queued cues blink */
-    switch(i){case 0:return e->fill?1:beat;case 2:return e->leon_pending?beat:1;case 3:return e->home_pending?beat:1;case 4:return e->ending?beat:1;case 6:return e->auto_calls;case 7:return e->source_solos;default:return 1;}
+    /* Available cues stay lit. A queued cue gets a single, slow bar pulse;
+       FILL must not strobe continuously just because it is available. */
+    uint32_t queued=e->playing&&((e->visual_ms/700u)&1u)==0u;
+    switch(i){case 0:return 1;case 2:return e->leon_pending?queued:1;case 3:return e->home_pending?queued:1;case 4:return e->ending?queued:1;case 6:return e->auto_calls;case 7:return e->source_solos;default:return 1;}
    }return 0;}
   return (p->held_keys>>key)&1u;
  }
  switch(id) {
  case SWP_PLAY:return e->playing;case SWP_REC:return e->pending_ready||p->request;
- case SWP_FX:return e->fill;case SWP_SEL:return p->page==SWP_BAND;
+ case SWP_FX:return e->playing;case SWP_SEL:return p->page==SWP_BAND;
  case SWP_ENV:return p->page==SWP_TONE;case SWP_LFO:return e->modern_target>=.5f;
  case SWP_EDIT:return p->page==SWP_SONG;case SWP_GLO:return p->page==SWP_BOB;
  case SWP_HOME_BUTTON:return p->page==SWP_DIRECT;case SWP_SAVE:return p->page==SWP_KEEPS;

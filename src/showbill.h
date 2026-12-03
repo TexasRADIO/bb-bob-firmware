@@ -20,8 +20,7 @@ typedef struct {
  uint16_t steel_quiet_ms; uint8_t last_beat;
  /* director + presentation state (display-only) */
  uint16_t last_bar, curtain_ms; uint8_t last_section, hold_bars, on_screen, was_playing, curtain_pending, rhythm_turn;
- uint16_t wipe_ms, encore_ms, entry_ms; uint8_t scene_key, now_alt, entry_seen, crew_active;
- uint32_t crew_start_ms;
+ uint16_t wipe_ms, encore_ms, entry_ms; uint8_t scene_key, now_alt, entry_seen;
  sb_note notes[SB_NOTES];
 } sw_showbill;
 void sw_showbill_init(sw_showbill *s);

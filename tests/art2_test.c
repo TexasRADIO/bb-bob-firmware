@@ -22,15 +22,18 @@ int main(int argc,char **argv){assert(argc==4);load(argv[1],voice,sizeof voice);
  float pcm[1103*2];unsigned half=0;uint32_t guitar_seen=0,tiny_seen=0;
  for(unsigned i=0;i<12;i++){
   for(unsigned step=0;step<12;step++){sw_host_render(pcm,(half++&1u)?1103:1102);sw_host_visual_advance(25);}
-  showbill.shot=0;showbill.entry_ms=0;showbill.wipe_ms=0;showbill.crew_start_ms=showbill.ms-2000;
+  showbill.shot=0;showbill.entry_ms=0;showbill.wipe_ms=0;
   guitar_seen|=1u<<showbill.pose[SB_ELDON];tiny_seen|=1u<<showbill.pose[SB_TINY];
   draw();capture(argv[3],"hall",i);
  }
  assert((guitar_seen&(guitar_seen-1))&&(tiny_seen&(tiny_seen-1)));
  showbill.shot=1;showbill.shot_ms=0;for(unsigned i=0;i<4;i++){showbill.ms=450*i;draw();capture(argv[3],"bob",i);}
  showbill.shot=2;showbill.who=SB_LEON;for(unsigned i=0;i<4;i++){host.rendered_frames=i*(SW_RATE/6);draw();capture(argv[3],"leon",i);}
- showbill.shot=0;showbill.who=0;host.bar=4;showbill.shot_ms=0;showbill.crew_start_ms=0;uint32_t absent=0;
- for(unsigned i=0;i<8;i++){showbill.ms=i*250;draw();if(!i)absent=hash(0,60,120,180);else if(i==4)assert(absent!=hash(0,60,120,180));capture(argv[3],"crew-enter",i);}
+ showbill.shot=0;showbill.who=0;host.bar=4;showbill.shot_ms=0;uint32_t room=0,crew=0;
+ for(unsigned i=0;i<8;i++){showbill.ms=i*250;host.tick=1u+2u*(i&1u);draw();
+  if(!i){room=hash(90,18,60,25);crew=hash(0,150,55,88);}
+  else {assert(room==hash(90,18,60,25));if(i==1)assert(crew!=hash(0,150,55,88));}
+  capture(argv[3],"crew-in-room",i);}
  host.bar=9;host.modern=1;for(unsigned i=0;i<6;i++){host.bar=9+i/4;showbill.ms=2000+i*300;host.tick=1+(i%4)*2;draw();capture(argv[3],"studio",i);}host.modern=0;
  for(unsigned i=0;i<4;i++){
   showbill.entry_ms=1600-i*400;uint32_t players=host.players;host.players=0;draw();
@@ -42,5 +45,5 @@ int main(int argc,char **argv){assert(argc==4);load(argv[1],voice,sizeof voice);
  }showbill.entry_ms=0;
  sw_command(&host,SW_PLAY,0);showbill.curtain_ms=600;draw();capture(argv[3],"curtain",0);showbill.curtain_ms=100;draw();capture(argv[3],"curtain",1);
  assert(!sw_art2_open(bad,sizeof bad,0));assert(!sw_art2_blit(1,rectangle,0,0,0,1));
- puts("R41 native-art checks passed: doorway band stays inside the opening; actual guitar/mandolin attacks animate; damaged banks refused; registered dancers, crew, Bob/Leon, Then/Now and curtain captured.");return 0;
+ puts("Native-art checks passed: full-size rooms and in-room crew captured; doorway band stays inside opening; guitar/mandolin attacks animate; damaged banks refused.");return 0;
 }

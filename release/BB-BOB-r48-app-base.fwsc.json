@@ -1,0 +1,15 @@
+{
+  "schema": "bb-bob-full-install-app-package/v1",
+  "file": "BB-BOB-r48-app-base.fwsc",
+  "bytes": 610213,
+  "sha256": "0587eb2d3a29bc99bbbd973ec41b08993c54222024f5bd838e6d16443c6c4b1c",
+  "app_bytes": 563232,
+  "app_sha256": "6baafd04cf35c7422ced4cbeed441fb71b244d395b4cf0e222aa032930429510",
+  "product": "FM-1_92361048",
+  "display": "BB-BOB R48",
+  "loader_sha256": "08f51572507d23f812fc027e9c56edf1d8a26ab38f970afcb441f636575bb938",
+  "device_contacted": false,
+  "banks_in_fwsc": false,
+  "install_permitted": false,
+  "packaging_input_only": true
+}
