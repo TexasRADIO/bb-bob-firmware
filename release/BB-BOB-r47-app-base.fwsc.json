@@ -1,0 +1,15 @@
+{
+  "schema": "bb-bob-full-install-app-package/v1",
+  "file": "BB-BOB-r47-app-base.fwsc",
+  "bytes": 610213,
+  "sha256": "57cfc16a5b3ce2badaf4bda4a27fd76a058fe546029607c082d3442ce3f99352",
+  "app_bytes": 563356,
+  "app_sha256": "cc2e1a9a61abade72b97dabeb8e1e3ea659153f4cd220f4b4012c2865767c6d4",
+  "product": "FM-1_92361047",
+  "display": "BB-BOB R47",
+  "loader_sha256": "08f51572507d23f812fc027e9c56edf1d8a26ab38f970afcb441f636575bb938",
+  "device_contacted": false,
+  "banks_in_fwsc": false,
+  "install_permitted": false,
+  "packaging_input_only": true
+}

@@ -248,9 +248,10 @@ static uint32_t bb_profile_set(uint32_t flags, uint32_t playing)
 #endif
 
 /* One pass of the base machine's SysEx: our commands first, then the M-UPGRADE handshake and upgrade.
- * stop() stops the band and zeroes the master; returns nothing. Never blocks for long except ota_session,
+ * stop() stops the band and zeroes the master; play() starts the prepared band without changing master.
+ * Neither callback blocks for long except ota_session,
  * which is the deliberate return. */
-static void bb_service(void (*stop)(void), uint32_t playing, uint32_t master)
+static void bb_service(void (*stop)(void), void (*play)(void), uint32_t playing, uint32_t master)
 {
     static uint8_t out[160];
     const uint8_t *p;
@@ -278,6 +279,12 @@ static void bb_service(void (*stop)(void), uint32_t playing, uint32_t master)
                 stop();
             bb_master_hold(&bb_mst, fm1_adc_read(FM1_ADC_MASTER));
             len = bb_sx_ack(out, cmd, 0);
+        } else if (cmd == BB_CMD_PLAY) {
+            uint32_t refused = !play || !has_arg || arg != 1u || playing || master || !bb_mst.held ||
+                               bb_boot_mode != BB_BOOT_NORMAL || bb_bank_writer_held();
+            if (!refused)
+                play();
+            len = bb_sx_ack(out, cmd, refused);
         } else if (cmd == BB_CMD_RELEASE) {
             bb_master_release(&bb_mst);
             len = bb_sx_ack(out, cmd, 0);
@@ -459,7 +466,7 @@ static void bb_safe_mode(void)            /* never returns */
         fm1_wdt_feed();
         usb_retry(milliseconds);
         bb_boot_healthy(&bb_boot_rec, milliseconds);
-        bb_service(0, 0, 0);
+        bb_service(0, 0, 0, 0);
         bb_bank_console_service(0, 0, 0);
         {
             uint32_t moved = 0;

@@ -14,6 +14,7 @@ import subprocess
 import sys
 import threading
 import time
+from pathlib import Path
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BRIDGE = os.path.join(ROOT, "build", "host", "fm1-coremidi-bridge")
@@ -27,11 +28,13 @@ ota.model_of = lambda s: s.split("_")[0].replace("ota-", "", 1)
 
 
 class NativeLink:
-    def __init__(self, backend, in_name, out_name):
-        self.backend, self.name = backend, in_name
+    def __init__(self, backend, in_endpoint, out_endpoint):
+        self.backend, self.name = backend, in_endpoint["name"]
         self.q = queue.Queue()
         self.tx_q = queue.Queue()
-        self.proc = subprocess.Popen([BRIDGE, "link", in_name, out_name],
+        self.proc = subprocess.Popen([BRIDGE, "link", in_endpoint["name"], out_endpoint["name"],
+                                      in_endpoint["manufacturer"], in_endpoint["model"],
+                                      out_endpoint["manufacturer"], out_endpoint["model"]],
                                      stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                                      stderr=subprocess.PIPE, bufsize=0)
         ready = self.proc.stdout.readline()
@@ -104,12 +107,14 @@ class NativeBackend:
         ins = [e for e in inv["inputs"] if e["manufacturer"] == "Big Beat" and e["model"] == "FM-1"]
         outs = [e for e in inv["outputs"] if e["manufacturer"] == "Big Beat" and e["model"] == "FM-1"]
         if len(ins) == 1 and len(outs) == 1:
-            return ins[0]["name"], outs[0]["name"]
+            return ins[0], outs[0]
         # The same unit re-enumerates as Felucca Update in its RAM loader.
         # The unchanged updater still authenticates its ota-FM-1 identity.
-        ins = [e for e in inv["inputs"] if e["name"] in ("MIDI", "Felucca Update")]
-        outs = [e for e in inv["outputs"] if e["name"] in ("MIDI", "Felucca Update")]
-        return (ins[0]["name"], outs[0]["name"]) if len(ins) == 1 and len(outs) == 1 else None
+        ins = [e for e in inv["inputs"] if e["name"] == "Felucca Update" and
+               e["manufacturer"] == "Hügelton Instruments" and e["model"] == "Felucca Update"]
+        outs = [e for e in inv["outputs"] if e["name"] == "Felucca Update" and
+                e["manufacturer"] == "Hügelton Instruments" and e["model"] == "Felucca Update"]
+        return (ins[0], outs[0]) if len(ins) == 1 and len(outs) == 1 else None
 
     def input_names(self):
         return ["Big Beat FM-1 MIDI"] if self.pair() else []
@@ -124,6 +129,25 @@ class NativeBackend:
         return NativeLink(self, *pair)
 
 
+def preflight_package(path, expected_hash):
+    """Validate the exact bytes and BB-BOB loader's full-flash requirement before USB contact."""
+    import hashlib
+    from embed_banks import unpack
+    from identity import check
+
+    raw = Path(path).read_bytes()
+    actual_hash = hashlib.sha256(raw).hexdigest()
+    if actual_hash != expected_hash:
+        raise RuntimeError("package SHA-256 mismatch")
+    product, image = ota.load_package(path, False)
+    if product == check()["product_id"]:
+        flash = unpack(Path(path))["flash.bin"]
+        if len(flash) != 0x100000:
+            raise RuntimeError("BB-BOB's full-bank loader requires a 1 MiB flash image; "
+                               "the app-base package cannot be installed")
+    return product, image, actual_hash
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("package", nargs="?")
@@ -135,6 +159,7 @@ def main():
         parser.error("give either --info or a package")
     if not os.path.exists(BRIDGE):
         parser.error("compiled CoreMIDI bridge missing")
+    package = preflight_package(a.package, a.expected_package_sha256) if a.package else None
     backend = NativeBackend()
     up = ota.Updater(backend)
     dev = up.find()
@@ -144,15 +169,10 @@ def main():
     if a.info:
         dev.link.close()
         return 0
-    import hashlib
-    actual_hash = hashlib.sha256(open(a.package, "rb").read()).hexdigest()
-    if actual_hash != a.expected_package_sha256:
-        dev.link.close()
-        raise RuntimeError("package SHA-256 mismatch")
     if dev.id.text != a.expected_start:
         dev.link.close()
         raise RuntimeError("starting identity mismatch")
-    product, image = ota.load_package(a.package, False)
+    product, image, actual_hash = package
     print("PACKAGE", product, actual_hash, "logical bytes", len(image), flush=True)
     print("RECOVERY", "same-unit REC/OCT independent route; retained return package checked separately", flush=True)
     ota_product = up.install(dev, image, product, ota.Progress(sys.stdout))

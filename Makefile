@@ -29,18 +29,23 @@ build/host/sysex-queue-test: tests/sysex_queue_test.c src/bb_sysex_queue.h
 	mkdir -p build/host
 	$(CC) -std=c11 -O2 -Wall -Wextra -Werror -Isrc tests/sysex_queue_test.c -o $@
 
-test: verify build/host/art2-test build/host/dance-hall-test build/host/ota-route-test build/host/sysex-queue-test build/host/master-show-test build/host/flash-id-test build/host/animation-bank-test
+test: verify build/host/art2-test build/host/dance-hall-test build/host/ota-route-test build/host/sysex-queue-test build/host/remote-play-protocol-test build/host/master-show-test build/host/flash-id-test build/host/animation-bank-test
 	build/host/dance-hall-test
 	mkdir -p build/host
 	$(CC) -std=c11 -Wall -Wextra -Werror -Wno-unused-function -O2 tests/loader_test.c -o build/host/loader-test
 	build/host/loader-test "$(BASE_PACKAGE)" "$(OUTPUT)"
 	build/host/ota-route-test
 	build/host/sysex-queue-test
+	build/host/remote-play-protocol-test
 	build/host/master-show-test
 	build/host/flash-id-test
 	build/host/animation-bank-test "$(ART)" build/host/r39-show.ppm "$(VOICE)"
 	mkdir -p build/host/r39-native
 	build/host/art2-test "$(VOICE)" "$(ART)" build/host/r39-native
+
+build/host/remote-play-protocol-test: tests/remote_play_protocol_test.c src/bb_base.c src/bb_base.h
+	mkdir -p build/host
+	$(CC) -std=c11 -O2 -Wall -Wextra -Werror $< src/bb_base.c -o $@
 
 # Exercise the real host adapter with the same 40 Hz MASTER polling as hardware.
 build/host/master-show-test: tests/master_show_test.c $(wildcard src/*.[ch]) build/classic_bank.h build/host/showbill_calls.h

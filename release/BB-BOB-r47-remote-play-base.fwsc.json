@@ -1,0 +1,15 @@
+{
+  "schema": "bb-bob-full-install-app-package/v1",
+  "file": "BB-BOB-r47-remote-play-base.fwsc",
+  "bytes": 610213,
+  "sha256": "7cf9bec1b6019eb1379ae63882e934cf73d25dddbaf0129885c88b69a958d125",
+  "app_bytes": 563452,
+  "app_sha256": "15c264ccff0fe1261b8ab611ff69e700ee83131aaaf39e70c83dac50a57ae2bd",
+  "product": "FM-1_92361047",
+  "display": "BB-BOB R47",
+  "loader_sha256": "08f51572507d23f812fc027e9c56edf1d8a26ab38f970afcb441f636575bb938",
+  "device_contacted": false,
+  "banks_in_fwsc": false,
+  "install_permitted": false,
+  "packaging_input_only": true
+}

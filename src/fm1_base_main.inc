@@ -285,6 +285,7 @@ static void fm1_fault(const fm1_crash_t *crash) {
 }
 static void command(uint32_t id,int value) {uint32_t start=critical_begin();sw_command(&band,id,value);critical_end(start);}
 static void bb_band_stop(void) {if(band.playing)command(SW_PLAY,0);command(SW_MASTER,0);}
+static void bb_band_play(void) {if(!band.playing){command(SW_MASTER,0);command(SW_PLAY,0);}}
 #ifdef SW_PEAK_CONTEXT
 static uint32_t peak_context_reply(uint8_t *out,uint32_t page){
  uint32_t w[26],count=7;
@@ -450,7 +451,7 @@ void fm1_cstart(void) {
  for(;;) {
   fm1_wdt_feed();
   usb_retry(milliseconds);
-  bb_service(bb_band_stop,band.playing,(uint32_t)(band.master_target*100.f+.5f));
+  bb_service(bb_band_stop,bb_band_play,band.playing,(uint32_t)(band.master_target*100.f+.5f));
   bb_bank_console_service(bb_band_stop,band.playing,(uint32_t)(band.master_target*100.f+.5f));
   #ifdef SW_DIAGNOSTICS
   diagnostic_lcd_poll();

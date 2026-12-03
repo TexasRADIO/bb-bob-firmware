@@ -24,9 +24,14 @@ if CommandLine.arguments[1] == "list" {
     print("")
     exit(0)
 }
-guard CommandLine.arguments.count == 4, CommandLine.arguments[1] == "link" else { exit(2) }
-let srcs = sources.filter { prop($0, kMIDIPropertyName) == CommandLine.arguments[2] }
-let dsts = destinations.filter { prop($0, kMIDIPropertyName) == CommandLine.arguments[3] }
+guard CommandLine.arguments.count == 8, CommandLine.arguments[1] == "link" else { exit(2) }
+func matches(_ endpoint: MIDIEndpointRef, _ name: String, _ manufacturer: String, _ model: String) -> Bool {
+    prop(endpoint, kMIDIPropertyName) == name &&
+    prop(endpoint, kMIDIPropertyManufacturer) == manufacturer &&
+    prop(endpoint, kMIDIPropertyModel) == model
+}
+let srcs = sources.filter { matches($0, CommandLine.arguments[2], CommandLine.arguments[4], CommandLine.arguments[5]) }
+let dsts = destinations.filter { matches($0, CommandLine.arguments[3], CommandLine.arguments[6], CommandLine.arguments[7]) }
 guard srcs.count == 1, dsts.count == 1 else { exit(3) }
 
 final class Capture {

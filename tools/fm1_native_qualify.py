@@ -54,7 +54,7 @@ def frame(link, packet, test, timeout=2):
 
 def base(link, cmd, arg=None):
     pkt = BASE + [cmd] + ([] if arg is None else [arg]) + [0xF7]
-    expected = 0x7F if cmd in (2, 4, 5, 6, 8, 11, 13) else cmd
+    expected = 0x7F if cmd in (2, 4, 5, 6, 8, 11, 13, 15) else cmd
     reply = frame(link, pkt, lambda p: len(p) >= 6 and list(p[:4]) == BASE[0:4]
                   and p[4] == expected and (expected != 0x7F or p[5] == cmd))
     if expected == 0x7F and (len(reply) < 8 or reply[6] != 0):

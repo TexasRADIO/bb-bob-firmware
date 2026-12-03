@@ -1,0 +1,49 @@
+PYTHONDONTWRITEBYTECODE=1 python3 tools/verify_release.py \
+	  --package "release/BB-BOB-r47-remote-play-candidate.fwsc" --manifest "release/R47-REMOTE-PLAY-CANDIDATE.json"
+{
+  "passed": true,
+  "product": "FM-1_92361047",
+  "package_sha256": "659534a205fc5455ada4bd8716ab66ded3831fc5402621333e573ecfa038a700",
+  "app_sha256": "15c264ccff0fe1261b8ab611ff69e700ee83131aaaf39e70c83dac50a57ae2bd",
+  "loader_sha256": "08f51572507d23f812fc027e9c56edf1d8a26ab38f970afcb441f636575bb938",
+  "timbres_sha256": "37cef61ad3d458bfdcfddced93dea3bb41bc530dde6d49067fd35cea8320e4de",
+  "art_sha256": "05a66dee28cdc3d4ba4e5696236ee069b4473695803dd0d775e0224bb7c09403",
+  "device_contacted": false
+}
+mkdir -p build/host
+cc -std=c11 -O2 -Wall -Wextra -Werror tests/remote_play_protocol_test.c src/bb_base.c -o build/host/remote-play-protocol-test
+build/host/dance-hall-test
+Dance Hall regression checks passed: 50 songs, HOME/SEQ, idle show, cue return, break, Then/Now, FUNK, live keys, queued tune, held shot, curtain
+mkdir -p build/host
+cc -std=c11 -Wall -Wextra -Werror -Wno-unused-function -O2 tests/loader_test.c -o build/host/loader-test
+build/host/loader-test "release/BB-BOB-r47-remote-play-base.fwsc" "release/BB-BOB-r47-remote-play-candidate.fwsc"
+damaged package (flash.bin CRC) refused, nothing erased  ok
+  rc 0, 3844 requests, 76 sector erases
+install completes                                        ok
+a sector changed in transfer after the check is read again ok
+app area == the new package's flash.bin                  ok
+timbre bank == the new package's flash.bin               ok
+show/voice bank == the new package's flash.bin           ok
+art bank == the new package's flash.bin                  ok
+flash head [0, 0x4000) untouched                         ok
+finish asked (0xF0000000)                                ok
+update record cleared; old stock record replaced by verified art bank ok
+projects (0x97000) outside BB-BOB's bank slots are kept  ok
+user presets (0xDC000) are kept                          ok
+no write outside the allowed windows                     ok
+re-run with the same package erases nothing              ok
+foreign key / damaged app head refused, nothing erased   ok
+loader test passed
+build/host/ota-route-test
+build/host/sysex-queue-test
+build/host/remote-play-protocol-test
+build/host/master-show-test
+Master polling regression passed: steady volume, ADC jitter, cue handback, and volume retained
+build/host/flash-id-test
+Flash ID policy passed: both known parts admitted; unknown parts refused
+build/host/animation-bank-test "release/art.bank" build/host/r39-show.ppm "release/voice.bank"
+Animated show matrix passed: 50 Classics plus original Then, Now and Funk
+Bank animation regression passed: released art CRC, 40Hz volume + idle input polling, changing rendered frames, cue handback, damaged-bank refusal
+mkdir -p build/host/r39-native
+build/host/art2-test "release/voice.bank" "release/art.bank" build/host/r39-native
+R41 native-art checks passed: doorway band stays inside the opening; actual guitar/mandolin attacks animate; damaged banks refused; registered dancers, crew, Bob/Leon, Then/Now and curtain captured.

@@ -87,6 +87,8 @@ def main(argv=None) -> int:
         "loader_sha256": sha(loader),
         "device_contacted": False,
         "banks_in_fwsc": False,
+        "install_permitted": False,
+        "packaging_input_only": True,
     }
     (output.parent / (output.name + ".json")).write_text(json.dumps(result, indent=2) + "\n")
     print(json.dumps(result, indent=2))

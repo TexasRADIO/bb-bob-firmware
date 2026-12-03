@@ -115,7 +115,7 @@ uint32_t bb_sx_command(const uint8_t *f, uint32_t n)
 {
     if (n < 4u || f[0] != BB_SX_ID0 || f[1] != BB_SX_ID1 || f[2] != BB_SX_ID2)
         return 0;
-    if (f[3] < BB_CMD_IDENTITY || f[3] > BB_CMD_RX_STATS)
+    if (f[3] < BB_CMD_IDENTITY || f[3] > BB_CMD_PLAY)
         return 0;
     return f[3];
 }
