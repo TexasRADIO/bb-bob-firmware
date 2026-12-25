@@ -65,9 +65,13 @@ The package here has a deadline of 139,319 ticks. Emulator peaks, 69 seconds a c
 | Song | Now | FUNK | Peak ticks | Of deadline | Misses |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Ida Red | 50 | 0 | 131,662 | 95% | 0 |
-| Take Me Back to Tulsa | 100 | 0 | running | | |
+| Take Me Back to Tulsa | 100 | 0 | 125,752 | 90% | 0 |
 | Smith's Reel | 0 | 0 | 116,901 | 84% | 0 |
 | Ida Red | 0 | 0 | 121,167 | 87% | 0 |
 | Spanish Two Step | 25 | 0 | 111,175 | 80% | 0 |
-| Take Me Back to Tulsa | 100 | 100 | running | | |
-| San Antonio Rose | 0 | 0 | running | | |
+| Take Me Back to Tulsa | 100 | 100 | 107,293 | 77% | 0 |
+| San Antonio Rose | 0 | 0 | 110,256 | 79% | 0 |
+
+Ida Red at both settings and Tulsa at full Now were also played through to the end of the song, with the same peaks
+and no misses. Ida Red at 25% and 75% Now peaked at 131,663 and 131,333. The seven cases still have to pass on a unit
+(`docs/R52-TIMING-TEST.md`).
