@@ -1,7 +1,7 @@
 # BB-BOB R52: checks on a unit
 
-The first R52 package missed deadlines on a unit in five of these cases. The package was changed after that and has
-not run on a unit. These two checks need one. Nothing here is a release step.
+The first R52 package missed deadlines on a unit in five of these cases. The package was changed after that and passed
+all seven on 25 December. Check 2 has not been done. Nothing here is a release step.
 
 ## 1. Heavy-song timing (about 22 minutes, muted)
 

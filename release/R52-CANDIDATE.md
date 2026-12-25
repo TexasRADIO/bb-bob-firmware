@@ -1,6 +1,7 @@
 # BB-BOB R52 candidate
 
-Built 25 December 2026. **This package has not run on a unit, and is not released.** Exact package: `BB-BOB-r52-full.fwsc`, hashes in
+Built 25 December 2026. **This package passed the heavy-song timing on a unit. It is not released.** Keeps surviving
+power-off, the sound by ear and newer screens are still to be checked on one. Exact package: `BB-BOB-r52-full.fwsc`, hashes in
 `R52-CANDIDATE.json`. R51 remains the current release.
 
 ## What changed since R51
@@ -14,7 +15,7 @@ Built 25 December 2026. **This package has not run on a unit, and is not release
 - **USB commands are no longer dropped.** The updater's check could swallow a BB-BOB command that arrived just
   after the main loop had looked for one: no effect, no reply. STOP and PLAY were affected. R51 lost 2 of 75
   requests in the emulator; R52 lost 0 of 222.
-- **Heavy songs should no longer miss audio deadlines** (not yet confirmed on a unit). The audio half is 256 frames
+- **Heavy songs no longer miss audio deadlines** (confirmed on a unit, muted). The audio half is 256 frames
   instead of 128, so a burst of notes has twice as long to be worked out, and the renderer does the same arithmetic
   with fewer memory reads, branches and divisions. The sound is identical, sample for sample. A key press sounds
   about 3 ms later than in R51.
@@ -60,18 +61,20 @@ The emulator had played the same package for 69 seconds a case.
 The deadline was 69,659 ticks. The emulator found the right songs and came within about 1% on three of the peaks, but it
 read up to 9% low on the others and showed far fewer misses. Its figures are not a pass.
 
-The package here has a deadline of 139,319 ticks. Emulator peaks, 69 seconds a case:
+The package here has a deadline of 139,319 ticks. Codex timed it on the same unit on 25 December, muted, 180
+seconds a case, with no misses and no MIDI drops. The emulator peaks are from 69 seconds a case.
 
-| Song | Now | FUNK | Peak ticks | Of deadline | Misses |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| Ida Red | 50 | 0 | 131,662 | 95% | 0 |
-| Take Me Back to Tulsa | 100 | 0 | 125,752 | 90% | 0 |
-| Smith's Reel | 0 | 0 | 116,901 | 84% | 0 |
-| Ida Red | 0 | 0 | 121,167 | 87% | 0 |
-| Spanish Two Step | 25 | 0 | 111,175 | 80% | 0 |
-| Take Me Back to Tulsa | 100 | 100 | 107,293 | 77% | 0 |
-| San Antonio Rose | 0 | 0 | 110,256 | 79% | 0 |
+| Song | Now | FUNK | Unit peak | Of deadline | Unit misses | Emulator peak |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Ida Red | 50 | 0 | 136,180 | 97.7% | 0 | 131,662 |
+| Take Me Back to Tulsa | 100 | 0 | 129,988 | 93.3% | 0 | 125,752 |
+| Smith's Reel | 0 | 0 | 127,556 | 91.6% | 0 | 116,901 |
+| Ida Red | 0 | 0 | 133,694 | 96.0% | 0 | 121,167 |
+| Spanish Two Step | 25 | 0 | 121,001 | 86.9% | 0 | 111,175 |
+| Take Me Back to Tulsa | 100 | 100 | 108,860 | 78.1% | 0 | 107,293 |
+| San Antonio Rose | 0 | 0 | 121,988 | 87.6% | 0 | 110,256 |
 
 Ida Red at both settings and Tulsa at full Now were also played through to the end of the song, with the same peaks
-and no misses. Ida Red at 25% and 75% Now peaked at 131,663 and 131,333. The seven cases still have to pass on a unit
+and no misses. Ida Red at 25% and 75% Now peaked at 131,663 and 131,333. The margin at
+Ida Red halfway to Now is small (2.3%), so any later change to the sound engine needs this unit test again
 (`docs/R52-TIMING-TEST.md`).
