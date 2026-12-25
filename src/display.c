@@ -313,7 +313,7 @@ void sw_panel_display(const sw_engine *e,const sw_panel *p,sw_rectangle r,void *
   panel_text(r,c,12,167,"PRESETS SONGS - REC NEW TUNE",36,gold);
   }
  }
- const char *line=p->page==SWP_BAND?"KEYS: PICK PLAYERS":p->page==SWP_KEEPS?"KEYS: KEEP; SAVE KEEPS; PLAY RECALL":p->page==SWP_DIRECT?"CUES 1-8 - OTHER KEYS PLAY":p->page==SWP_BOB?"KEYS: BOB CALLS":"KEYS: PLAY";
+ const char *line=p->page==SWP_BAND?"KEYS: PICK PLAYERS":p->page==SWP_KEEPS?"SAVE KEEPS; PLAY RECALL; REC UNDO":p->page==SWP_DIRECT?"CUES 1-8 - OTHER KEYS PLAY":p->page==SWP_BOB?"KEYS: BOB CALLS":"KEYS: PLAY";
  panel_text(r,c,8,185,line,36,cream);
  if(p->page==SWP_BOB)panel_text(r,c,104,185,sw_panel_family_name(p->family),12,gold);
  else if(p->page==SWP_DIRECT)panel_text(r,c,170,185,sw_panel_player(p)==SW_BASS?"UPRIGHT":sw_player_label(e,sw_panel_player(p)),11,gold);

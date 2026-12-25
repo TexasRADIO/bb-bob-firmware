@@ -35,6 +35,11 @@ typedef struct {
  /* keep_store: the platform can save Keeps to flash. keeps_dirty: a Keep is
     waiting for the band to stop, because a flash write interrupts audio. */
  uint8_t keep_store,keeps_dirty;
+ /* The Keeps as they were before the last one was kept. REC on the KEEPS page
+    swaps the two, so a second press takes the undo back.
+    keeps_undo: 0 nothing to undo, 1 ready, 2 undone. */
+ sw_keep keeps_before[8];
+ uint8_t keeps_undo;
 } sw_panel;
 void sw_panel_init(sw_panel *p);
 void sw_panel_button(sw_engine *e,sw_panel *p,uint32_t button);

@@ -327,11 +327,13 @@ static int keep_program(uint32_t offset,const uint8_t *page) {
  irq_restore(f);return rc;
 }
 static const sw_keep_flash keep_flash={keep_read,keep_erase,keep_program};
-/* Boot only, before audio starts. Without the show/voice bank or a known flash chip,
-   Keeps stay temporary, as they were before R52. */
+/* Boot only, before audio starts. Without the show/voice bank, a known flash chip or a
+   clean read, Keeps stay temporary, as they were before R52. */
 static void keeps_boot(uint32_t bank_ready) {
  if(!bb_flash_ok||!bank_ready)return;
- sw_keep_store_load(&keep_flash,panel.keeps,keep_page);panel.keep_store=1;
+ int found=sw_keep_store_load(&keep_flash,panel.keeps,panel.keeps_before,keep_page);
+ if(found<0)return;                    /* unreadable, not empty: leave the saved Keeps alone */
+ panel.keep_store=1;panel.keeps_undo=found==1;
 }
 /* Main loop: saves a waiting Keep once nothing has sounded or been touched for half a second. */
 static void keeps_service(void) {
