@@ -1,6 +1,7 @@
 # BB-BOB R52: checks on a unit
 
-R52 has not been run on a unit. These two checks need one. Nothing here is a release step.
+The first R52 package missed deadlines on a unit in five of these cases. The package was changed after that and has
+not run on a unit. These two checks need one. Nothing here is a release step.
 
 ## 1. Heavy-song timing (about 22 minutes, muted)
 
@@ -20,15 +21,15 @@ python3 tools/fm1_native_r52_test.py          # writes release/R52-HEAVY-TIMING.
 | Ida Red (5) | 50 | 0 | cap at halfway, both sets of instruments |
 | Take Me Back to Tulsa (2) | 100 | 0 | heaviest at full Now |
 | Take Me Back to Tulsa (2) | 100 | 100 | heaviest with FUNK |
-| San Antonio Rose (0) | 0 | 0 | R51's own test, for comparison (R51: peak 65,530 ticks) |
+| San Antonio Rose (0) | 0 | 0 | R51's own test, for comparison (R51: peak 65,530 of 69,659 ticks) |
 
 The cases come from playing all 50 songs at six style settings on a computer and counting voices, at the default
 texture and at full texture; both give the same songs. Voice counts choose what to time. They are not timing;
-`release/R52-CANDIDATE.md` has an emulator estimate, which expects misses in three of these cases.
+`release/R52-CANDIDATE.md` has the unit result for the first package and emulator peaks for this one.
 
 Each case plays 180 seconds with MASTER held at zero and restarts a song that ends early. A missed deadline is
 recorded and the run continues. A case is clean when `over_budget` and `dma_misses` are both 0; one audio half is
-69,659 ticks. A Keep saved while the band is stopped counts one DMA miss, because the write masks interrupts; the
+139,319 ticks (69,659 in R51 and the first R52 package, whose halves were 128 frames, not 256). A Keep saved while the band is stopped counts one DMA miss, because the write masks interrupts; the
 script starts a new window before every case, so that does not reach the results.
 
 ## 2. Keeps survive power-off (two minutes)

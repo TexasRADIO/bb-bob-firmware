@@ -29,7 +29,7 @@ build/host/sysex-queue-test: tests/sysex_queue_test.c src/bb_sysex_queue.h
 	mkdir -p build/host
 	$(CC) -std=c11 -O2 -Wall -Wextra -Werror -Isrc tests/sysex_queue_test.c -o $@
 
-test: verify build/host/art2-test build/host/dance-hall-test build/host/ota-route-test build/host/sysex-queue-test build/host/remote-play-protocol-test build/host/master-show-test build/host/flash-id-test build/host/animation-bank-test build/host/keep-store-test
+test: verify build/host/art2-test build/host/dance-hall-test build/host/ota-route-test build/host/sysex-queue-test build/host/remote-play-protocol-test build/host/master-show-test build/host/flash-id-test build/host/animation-bank-test build/host/keep-store-test build/host/half-size-test
 	build/host/dance-hall-test
 	mkdir -p build/host
 	$(CC) -std=c11 -Wall -Wextra -Werror -Wno-unused-function -O2 tests/loader_test.c -o build/host/loader-test
@@ -40,6 +40,7 @@ test: verify build/host/art2-test build/host/dance-hall-test build/host/ota-rout
 	build/host/master-show-test
 	build/host/flash-id-test
 	build/host/keep-store-test "$(VOICE)"
+	build/host/half-size-test
 	PYTHONDONTWRITEBYTECODE=1 python3 tests/lcd_setup_test.py
 	PYTHONDONTWRITEBYTECODE=1 python3 tests/heavy_timing_test.py
 	build/host/animation-bank-test "$(ART)" build/host/r39-show.ppm "$(VOICE)"
@@ -68,6 +69,10 @@ build/host/flash-id-test: tests/flash_id_test.c src/fm1_flash_id.h
 build/host/keep-store-test: tests/keep_store_test.c $(wildcard src/*.[ch]) build/classic_bank.h
 	mkdir -p build/host
 	$(CC) -std=c11 -O2 -ffp-contract=off -Wall -Wextra -Werror -Wno-unused-function -Wno-misleading-indentation -Wno-sign-compare -DSW_WITH_CUE=1 -DSW_WITH_ART=1 -DSW_TARGET_SCORE_SMALL=1 -Isrc -Ibuild tests/keep_store_test.c src/keep_store.c src/voice_bank.c src/swing.c src/panel.c src/bank.c src/rodeo.c -lm -o $@
+
+build/host/half-size-test: tests/half_size_test.c src/swing.c src/bank.c src/rodeo.c src/swing.h build/classic_bank.h
+	mkdir -p build/host
+	$(CC) -std=c11 -O2 -ffp-contract=off -Wall -Wextra -Werror -Wno-unused-function -Wno-misleading-indentation -Wno-sign-compare -DSW_WITH_CUE=1 -DSW_TARGET_SCORE_SMALL=1 -Isrc -Ibuild tests/half_size_test.c src/swing.c src/bank.c src/rodeo.c -lm -o $@
 
 build/host/animation-bank-test: tests/animation_bank_test.c $(wildcard src/*.[ch]) build/classic_bank.h build/host/showbill_calls.h
 	mkdir -p build/host

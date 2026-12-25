@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 IDENTITY = "FM-1_92361052"
 OUT = os.environ.get("BB_R52_QUAL_OUT", "release/R52-HEAVY-TIMING.json")
 SECONDS = 180
-BUDGET_TICKS = 69659            # one 128-frame half at 24 MHz
+BUDGET_TICKS = 139319           # one 256-frame half at 24 MHz
 SELECT = 16
 # title, Now %, FUNK %: the heaviest of 50 songs by voices sounding at once in
 # the host sweep, one from each part of the Then/Now range, then the boot song.

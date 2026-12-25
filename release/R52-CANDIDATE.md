@@ -1,6 +1,6 @@
 # BB-BOB R52 candidate
 
-Built 25 December 2026. **Not run on a unit, not released.** Exact package: `BB-BOB-r52-full.fwsc`, hashes in
+Built 25 December 2026. **This package has not run on a unit, and is not released.** Exact package: `BB-BOB-r52-full.fwsc`, hashes in
 `R52-CANDIDATE.json`. R51 remains the current release.
 
 ## What changed since R51
@@ -14,9 +14,13 @@ Built 25 December 2026. **Not run on a unit, not released.** Exact package: `BB-
 - **USB commands are no longer dropped.** The updater's check could swallow a BB-BOB command that arrived just
   after the main loop had looked for one: no effect, no reply. STOP and PLAY were affected. R51 lost 2 of 75
   requests in the emulator; R52 lost 0 of 222.
+- **Heavy songs should no longer miss audio deadlines** (not yet confirmed on a unit). The audio half is 256 frames
+  instead of 128, so a burst of notes has twice as long to be worked out, and the renderer does the same arithmetic
+  with fewer memory reads, branches and divisions. The sound is identical, sample for sample. A key press sounds
+  about 3 ms later than in R51.
 - **SELECT**, a USB command that loads a song and style while stopped and muted, for the timing test.
 
-Songs, calls, artwork, the sound engine, the three banks and the update loader are unchanged.
+Songs, calls, artwork, the sound itself, the three banks and the update loader are unchanged.
 
 ## Where Keeps are stored
 
@@ -32,24 +36,38 @@ across an update needs a change to the update loader, which R52 deliberately lea
 - In the FM-1 emulator (joakimeriksson/fm1-emu 80943d6) the full package boots, saves, restarts and recalls Keeps
   on both flash chips. The emulator does not show whether a newer panel's colours are right.
 - The loader is byte-identical to R51's. Rebuilding the R51 source here gives R51's published package exactly.
-- Application 565,396 bytes of 581,564. RAM headroom 5,908 bytes (4,096 required).
+- The sound is unchanged: every song at six style settings (300 runs of 20 seconds, with keys played in 50 of them)
+  gives the same output, bit for bit, before and after the renderer change, and `tests/half_size_test.c` checks 200
+  runs at 128 and 256 frames.
+- Application 565,440 bytes of 581,564. RAM headroom 8,980 bytes (4,096 required).
 
-## Heavy songs: an estimate, and a warning
+## Heavy songs
 
-The emulator's cycle-timed mode played each case for 69 seconds from the start. One audio half may take 69,659
-ticks. On R51's own 180-second test the emulator read a peak of 62,857 where the unit read 65,530, so expect a
-unit to be about 4% slower than this table.
+The first R52 package (`910c64f`, SHA-256 `937475993e71…`, 128-frame halves) ran on a unit on 25 December, 180
+seconds a case. Five of seven cases missed deadlines. Its sound engine was R51's, so R51 very likely does the same.
+The emulator had played the same package for 69 seconds a case.
 
-| Song | Now | FUNK | Peak ticks | Of budget | Over budget | DMA misses |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Ida Red | 50 | 0 | 73,236 | 105% | 8 | 8 |
-| Take Me Back to Tulsa | 100 | 0 | 72,162 | 104% | 1 | 1 |
-| Spanish Two Step | 25 | 0 | 70,076 | 101% | 1 | 1 |
-| Ida Red | 0 | 0 | 68,104 | 98% | 0 | 0 |
-| Smith's Reel | 0 | 0 | 66,864 | 96% | 0 | 0 |
-| San Antonio Rose | 0 | 0 | 59,632 | 86% | 0 | 0 |
-| Take Me Back to Tulsa | 100 | 100 | 58,560 | 84% | 0 | 0 |
+| Song | Now | FUNK | Unit peak | Unit misses | Emulator peak |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Ida Red | 50 | 0 | 72,448 | 1,552 | 73,236 |
+| Ida Red | 0 | 0 | 71,242 | 57 | 68,104 |
+| Take Me Back to Tulsa | 100 | 0 | 72,506 | 27 | 72,162 |
+| Spanish Two Step | 25 | 0 | 69,964 | 3 | 70,076 |
+| Smith's Reel | 0 | 0 | 70,161 | 1 | 66,864 |
+| Take Me Back to Tulsa | 100 | 100 | 59,932 | 0 | 58,560 |
+| San Antonio Rose | 0 | 0 | 65,412 | 0 | 59,632 |
 
-A miss is one 2.9 ms buffer arriving late, which may be heard as a tick. The sound engine is the same as R51's,
-so R51 very likely does this too; its unit test played only San Antonio Rose. The unit run in
-`docs/R52-TIMING-TEST.md` settles it.
+The deadline was 69,659 ticks. The emulator found the right songs and came within about 1% on three of the peaks, but it
+read up to 9% low on the others and showed far fewer misses. Its figures are not a pass.
+
+The package here has a deadline of 139,319 ticks. Emulator peaks, 69 seconds a case:
+
+| Song | Now | FUNK | Peak ticks | Of deadline | Misses |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Ida Red | 50 | 0 | 131,662 | 95% | 0 |
+| Take Me Back to Tulsa | 100 | 0 | running | | |
+| Smith's Reel | 0 | 0 | 116,901 | 84% | 0 |
+| Ida Red | 0 | 0 | 121,167 | 87% | 0 |
+| Spanish Two Step | 25 | 0 | 111,175 | 80% | 0 |
+| Take Me Back to Tulsa | 100 | 100 | running | | |
+| San Antonio Rose | 0 | 0 | running | | |

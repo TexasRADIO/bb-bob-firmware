@@ -501,7 +501,7 @@ void fm1_cstart(void) {
  #endif
  bb_selftest_init(&bb_test);
  /* Five-kilohertz scan gives the matrix a regular, >400 Hz frame while
-    bounding the number of high-priority scans per 128-frame audio half.
+    bounding the number of high-priority scans per audio half.
     The read-only R50 counters measured the old audio-first scan collapsing
     from 9.2 kHz stopped to 4.1 kHz during playback. */
  fm1_audio_init(dma,SW_HALF_FRAMES*2,isr_alnk0,3);usb_start();uart_midi_init();fm1_timer5_start(isr_timer5,4);

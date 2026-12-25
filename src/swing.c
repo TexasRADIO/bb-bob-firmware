@@ -864,26 +864,49 @@ static void clear_voice(sw_voice *v) {
  for(unsigned i=0;i<sizeof *v/sizeof *word;i++)word[i]=0;
 }
 
+/* Both string seeds run at a note start, inside one audio half. They live in
+   internal RAM, and keep the shared noise and the filter in locals so that
+   delay stores do not force a reload of either on every sample. */
 SW_RAM_AUDIO static void seed_steel_string(sw_engine *e,sw_voice *v,int16_t *delay,
                                            unsigned prefix,uint32_t increment,const float *harmonics) {
- #if defined(SW_TARGET_RAM_AUDIO)&&!defined(__APPLE__)
- #define SW_PICK_NOISE random32_audio
- #else
- #define SW_PICK_NOISE random32
- #endif
+ uint32_t noise=e->noise;
+ float filter=v->filter;
  for(unsigned j=0;j<prefix;j++) {
-  float n=(float)(int32_t)SW_PICK_NOISE(&e->noise)*(1.f/2147483648.f);
-  v->filter+=.45f*(n-v->filter);
+  noise^=noise<<13;noise^=noise>>17;noise^=noise<<5;
+  float n=(float)(int32_t)noise*(1.f/2147483648.f);
+  filter+=.45f*(n-filter);
  }
  uint32_t phase=increment*prefix;
  for(unsigned j=prefix;j<SW_STRING_SAMPLES;j++,phase+=increment) {
-  float n=(float)(int32_t)SW_PICK_NOISE(&e->noise)*(1.f/2147483648.f);
+  noise^=noise<<13;noise^=noise>>17;noise^=noise<<5;
+  float n=(float)(int32_t)noise*(1.f/2147483648.f);
   float pluck=harmonics?*harmonics++:steel_harmonics(phase);
-  v->filter+=.45f*(n-v->filter);
-  pluck=.82f*pluck+.18f*v->filter;
+  filter+=.45f*(n-filter);
+  pluck=.82f*pluck+.18f*filter;
   delay[j]=(int16_t)((pluck+n*.018f)*28000.f);
  }
- #undef SW_PICK_NOISE
+ e->noise=noise;v->filter=filter;
+}
+SW_RAM_AUDIO static void seed_guitar_string(sw_engine *e,sw_voice *v,int16_t *delay,
+                                            unsigned prefix,uint32_t increment) {
+ const float *sine=sine_table;
+ uint32_t noise=e->noise;
+ float filter=v->filter;
+ for(unsigned j=0;j<prefix;j++) {
+  noise^=noise<<13;noise^=noise>>17;noise^=noise<<5;
+  float n=(float)(int32_t)noise*(1.f/2147483648.f);
+  filter+=.32f*(n-filter);
+ }
+ uint32_t phase=increment*prefix;
+ for(unsigned j=prefix;j<SW_STRING_SAMPLES;j++,phase+=increment) {
+  noise^=noise<<13;noise^=noise>>17;noise^=noise<<5;
+  float n=(float)(int32_t)noise*(1.f/2147483648.f);
+  float pluck=.48f*sine[phase>>22]+.18f*sine[(phase*2u)>>22]+.09f*sine[(phase*3u)>>22]+.04f*sine[(phase*5u)>>22];
+  filter+=.32f*(n-filter);
+  pluck=.48f*pluck+.32f*filter;
+  delay[j]=(int16_t)((pluck+n*.018f)*28000.f);
+ }
+ e->noise=noise;v->filter=filter;
 }
 
 #if defined(SW_TARGET_RAM_AUDIO)&&!defined(__APPLE__)
@@ -893,8 +916,14 @@ static void seed_steel_bridge(sw_engine *e,sw_voice *v,int16_t *delay,
  void (*volatile target)(sw_engine *,sw_voice *,int16_t *,unsigned,uint32_t,const float *)=seed_steel_string;
  target(e,v,delay,prefix,increment,harmonics);
 }
+__attribute__((section(".text.ram_bridge"),noinline))
+static void seed_guitar_bridge(sw_engine *e,sw_voice *v,int16_t *delay,unsigned prefix,uint32_t increment) {
+ void (*volatile target)(sw_engine *,sw_voice *,int16_t *,unsigned,uint32_t)=seed_guitar_string;
+ target(e,v,delay,prefix,increment);
+}
 #else
 #define seed_steel_bridge seed_steel_string
+#define seed_guitar_bridge seed_guitar_string
 #endif
 
 static void set_voice_pan(sw_voice *v,float pan) {
@@ -985,29 +1014,18 @@ static sw_voice *note_ranked(sw_engine *e,uint8_t player,uint8_t type,uint8_t pi
   if(v->string_period>510.f)v->string_period=510.f;
   if(v->string_target>510.f)v->string_target=510.f;
   if(bend)v->string_slide=(v->string_target-v->string_period)/(float)SW_SLIDE_FRAMES;
-  uint32_t phase=0,increment=v->increment*(v->string_half?2u:1u);
+  uint32_t increment=v->increment*(v->string_half?2u:1u);
   /* Bass never reads string_delay; advance to the same shared RNG state. */
   if(type==SW_BASS) e->noise=bass_noise_jump(e->noise);
   else {
-   if(type==SW_GUITAR&&!v->bending) {
+   if(type==SW_GUITAR) {
     /* The fixed-period reader starts in the tail and overwrites the prefix
        before wrapping back to it. Advance the shared noise and filter exactly.
-       Include margin for rounding and the score's optional half-fret offset. */
+       Include margin for rounding and the score's optional half-fret offset.
+       A bend moves the reader, so it seeds the whole string. */
     float reach=v->string_target*1.04f+2.f;
-    uint32_t prefix=reach<512.f?512u-(uint32_t)reach:0u;
-    for(uint32_t j=0;j<prefix;j++) {
-     float n=(float)(int32_t)random32(&e->noise)*(1.f/2147483648.f);
-     v->filter+=.32f*(n-v->filter);
-    }
-    phase=increment*prefix;
-    for(uint32_t j=prefix;j<SW_STRING_SAMPLES;j++) {
-     float n=(float)(int32_t)random32(&e->noise)*(1.f/2147483648.f);
-     float pluck=.48f*osc(phase)+.18f*osc(phase*2)+.09f*osc(phase*3)+.04f*osc(phase*5);
-     v->filter+=.32f*(n-v->filter);
-     pluck=.48f*pluck+.32f*v->filter;
-     e->string_delay[slot][j]=(int16_t)((pluck+n*.018f)*28000.f);
-     phase+=increment;
-    }
+    unsigned prefix=!v->bending&&reach<512.f?512u-(unsigned)reach:0u;
+    seed_guitar_bridge(e,v,e->string_delay[slot],prefix,increment);
    } else if(type==SW_STEEL) {
     /* The tail bounds the delay read throughout the initial bend. */
     float longest=v->string_period>v->string_target?v->string_period:v->string_target;
@@ -1023,14 +1041,6 @@ static sw_voice *note_ranked(sw_engine *e,uint8_t player,uint8_t type,uint8_t pi
     }
     #endif
     seed_steel_bridge(e,v,e->string_delay[slot],prefix,increment,harmonics);
-   } else {
-    for(unsigned j=0;j<SW_STRING_SAMPLES;j++,phase+=increment) {
-     float n=(float)(int32_t)random32(&e->noise)*(1.f/2147483648.f);
-     float pluck=.48f*osc(phase)+.18f*osc(phase*2)+.09f*osc(phase*3)+.04f*osc(phase*5);
-     v->filter+=.32f*(n-v->filter);
-     pluck=.48f*pluck+.32f*v->filter;
-     e->string_delay[slot][j]=(int16_t)((pluck+n*.018f)*28000.f);
-    }
    }
   }
  }
@@ -1078,27 +1088,37 @@ void sw_key_on(sw_engine *e,uint32_t key,uint32_t pitch,uint32_t player) {
  sw_voice *v=foreground_note(e,(uint8_t)player,(uint8_t)player,(uint8_t)pitch,.26f,SW_RATE*60u,-.1f,0);
  e->players=mix;if(v) {v->manual_key=(uint8_t)(key+1u);v->manual_voice=1;}
 }
-SW_RAM_AUDIO static float string_sample(sw_engine *e,uint32_t slot,sw_voice *v) {
- if(v->bending&&v->age<SW_SLIDE_FRAMES)v->string_period+=v->string_slide;
- else v->string_period=v->string_target;
- if(v->string_half&&(v->age&1u))return v->string_output;
- float period=v->string_period;if(v->type==SW_STEEL&&v->age>8000) {
-  float depth=v->age>=14000u?1.f:(float)(v->age-8000u)/6000.f;
-  period*=1.f-.003f*depth*osc_audio(v->age*487000u);
+/* The most frequent call in the renderer, so the steel and the guitar each get
+   a copy with the type as a constant. They stay calls: inlined, they cost
+   sw_render more in spilled registers than the calls do. The bass reads a
+   recording instead. */
+static inline __attribute__((always_inline)) float string_sample(sw_engine *e,uint32_t slot,sw_voice *v,uint8_t type,uint32_t age) {
+ float period=v->string_target;
+ if(v->bending&&age<SW_SLIDE_FRAMES)period=v->string_period+v->string_slide;
+ v->string_period=period;
+ if(v->string_half&&(age&1u))return v->string_output;
+ if(type==SW_STEEL&&age>8000) {
+  float depth=age>=14000u?1.f:(float)(age-8000u)/6000.f;
+  period*=1.f-.003f*depth*osc_audio(age*487000u);
  }
- float position=(float)v->string_position-period;
+ const uint32_t write=v->string_position;
+ float position=(float)write-period;
  if(position<0)position+=SW_STRING_SAMPLES;
  uint32_t at=(uint32_t)position;float fraction=position-(float)at;
  /* Keep the delay and its previous sample in 16-bit sample units.
     The power-of-two scale is exact, so only the pickup output needs it. */
- int32_t a=e->string_delay[slot][at&511u],b=e->string_delay[slot][(at+1)&511u];
- float sample=(float)a+(float)(b-a)*fraction,damping=v->type==SW_STEEL?.18f:.4f;
+ int16_t *delay=e->string_delay[slot];
+ int32_t a=delay[at&511u],b=delay[(at+1)&511u];
+ float sample=(float)a+(float)(b-a)*fraction,damping=type==SW_STEEL?.18f:.4f;
  float filtered=(1.f-damping)*sample+damping*v->string_previous;
- float loss=v->type==SW_STEEL?.9994f:v->type==SW_BASS?.9975f:.996f;
- e->string_delay[slot][v->string_position]=(int16_t)(filtered*loss);
- v->string_previous=sample;v->string_output=sample*(1.f/32768.f);v->string_position=(v->string_position+1)&511u;
- return v->string_output;
+ float loss=type==SW_STEEL?.9994f:.996f;
+ float output=sample*(1.f/32768.f);
+ delay[write]=(int16_t)(filtered*loss);
+ v->string_previous=sample;v->string_output=output;v->string_position=(uint16_t)((write+1)&511u);
+ return output;
 }
+SW_RAM_AUDIO __attribute__((noinline)) static float steel_string(sw_engine *e,uint32_t slot,sw_voice *v,uint32_t age) {return string_sample(e,slot,v,SW_STEEL,age);}
+SW_RAM_AUDIO __attribute__((noinline)) static float guitar_string(sw_engine *e,uint32_t slot,sw_voice *v,uint32_t age) {return string_sample(e,slot,v,SW_GUITAR,age);}
 static void advance_bar(sw_engine *e) {
  e->tick=0;e->bar++;
  if(e->score_scheduled!=0xffff&&e->score_scheduled!=0) {score_start(e,e->score_scheduled,1);e->score_scheduled=0xffff;}
@@ -1153,14 +1173,21 @@ SW_RAM_AUDIO static float acid_sample(sw_engine *e) {
  /* about 50 ms glide, near the 303's fixed slide time */
  a->pitch+=(a->target-a->pitch)*(a->sliding?.00045f:1.f);a->phase+=(uint32_t)a->pitch;
  a->sweep*=.99993f;if(a->sweep>1.f)a->sweep=1.f;
- float wave=saw(a->phase,(uint32_t)a->pitch);
- float pulse=.5f*(saw(a->phase,(uint32_t)a->pitch)-saw(a->phase+0x80000000u,(uint32_t)a->pitch));
+ /* Locals throughout: the filter is four stores a sample, and each would
+    otherwise reload the rest of this structure. */
+ const uint32_t phase=a->phase,increment=(uint32_t)a->pitch;
+ const float modern=e->modern,accent=a->accent;
+ float wave=saw(phase,increment);
+ float pulse=.5f*(wave-saw(phase+0x80000000u,increment));
  float input=.75f*wave+.25f*pulse;
- float cutoff=.014f+(.075f+.18f*e->modern)*a->filter_envelope*(.6f+.4f*a->accent)+.05f*a->sweep*a->accent;
- float v=saturate_audio((input-(2.1f+1.5f*e->modern)*a->pole[3])*(1.6f+1.4f*a->accent));
- for(uint32_t j=0;j<4;j++) {a->pole[j]+=cutoff*(v-a->pole[j]);v=a->pole[j];}
- a->filter_envelope*=a->accent>.9f?.9988f:.99925f;   /* accents snap shut faster */
- return (v*2.5f+.09f*input)*a->envelope*a->accent*.52f*e->modern;
+ float cutoff=.014f+(.075f+.18f*modern)*a->filter_envelope*(.6f+.4f*accent)+.05f*a->sweep*accent;
+ float pole0=a->pole[0],pole1=a->pole[1],pole2=a->pole[2],pole3=a->pole[3];
+ float v=saturate_audio((input-(2.1f+1.5f*modern)*pole3)*(1.6f+1.4f*accent));
+ pole0+=cutoff*(v-pole0);pole1+=cutoff*(pole0-pole1);
+ pole2+=cutoff*(pole1-pole2);pole3+=cutoff*(pole2-pole3);
+ a->pole[0]=pole0;a->pole[1]=pole1;a->pole[2]=pole2;a->pole[3]=pole3;v=pole3;
+ a->filter_envelope*=accent>.9f?.9988f:.99925f;   /* accents snap shut faster */
+ return (v*2.5f+.09f*input)*a->envelope*accent*.52f*modern;
 }
 /* Three-note rootless guitar shells, choosing the inversion/register nearest
  * the preceding shape. No RNG or progression changes; bass owns the root. */
@@ -1677,6 +1704,8 @@ SW_RAM_AUDIO void sw_render(sw_engine *e,float *stereo,uint32_t frames) {
  uint32_t f,i,classic_wait=0,dance_wait=0,score_wait=0;
  const float steel_brightness=.34f+e->glow*.30f;
  const float steel_attack=160.f+e->swell*5200.f;
+ const uint32_t quiet_percussion=((2u<<SW_OPEN_HAT)-(1u<<SW_KICK))|1u<<SW_BELL;
+ const uint32_t crossfaded=1u<<SW_BASS|1u<<SW_PAD|1u<<SW_ARP;
  #ifdef SW_WITH_TIMBRE_BANK
  const int timbre_ready=SW_TIMBRE_STATUS()==SW_TB_READY&&!SW_FORCE_SYNTH(e);
  #endif
@@ -1727,6 +1756,15 @@ SW_RAM_AUDIO void sw_render(sw_engine *e,float *stereo,uint32_t frames) {
   #ifdef SW_RENDER_PROFILE
   profile_mark=sw_profile_split(&e->profile,profile_mark,&e->profile.ticks[SW_PROFILE_CONTROL]);
   #endif
+  /* The band ticks above have run. Nothing below them moves these until the
+     next frame, so hold them here: a float store into a voice otherwise
+     forces a reload from the engine at every use. */
+  const float modern=e->modern,hiphop=e->hiphop;
+  uint32_t noise_state=e->noise;
+  /* Towards Now the drums stay outside the pump; at Then they share the band's bus. */
+  const uint32_t undipped_player=modern>0?SW_DRUMS:~0u;
+  /* The kinds of sound that HIP-HOP retires early, as one bit per type. */
+  const uint32_t quiet_types=hiphop>0?quiet_percussion:0u;
   for(i=0;i<SW_ACTIVE_VOICES;i++) {
    sw_voice *v=&e->voice[i];float s=0,a,noise;
    if(!v->active)continue;
@@ -1734,40 +1772,51 @@ SW_RAM_AUDIO void sw_render(sw_engine *e,float *stereo,uint32_t frames) {
    live_voices++;
    #endif
    if(v->onset_delay) {v->onset_delay--;continue;}
-   /* Retire only released tails below the weighted-amplitude floor. This
-      prevents nearly silent guitar/arp tails consuming slots needed by the
-      next written chord, without shortening any held source note. */
-   if(++v->age>=v->life||v->envelope<.0002f||(v->age>v->gate&&v->envelope*v->amplitude<(e->hiphop>0?.0005f:.00003f))) {v->active=0;continue;}
+   const uint8_t type=v->type;
+   const uint32_t age=++v->age;
+   const float amplitude=v->amplitude;
+   float envelope=v->envelope;
+   if(age>=v->life||envelope<.0002f) {v->active=0;continue;}
    /* Retire very quiet percussion during the crossfade too. Held musical
       source gates remain unchanged; HIP-HOP zero keeps its exact renderer. */
-   if(e->hiphop>0&&v->age>2205u&&((v->type>=SW_KICK&&v->type<=SW_OPEN_HAT)||v->type==SW_BELL)&&v->envelope*v->amplitude<.0003f) {v->active=0;continue;}
-   if(v->age>v->gate)v->envelope*=v->type==SW_STEEL?.9992f:v->type==SW_FIDDLE&&v->sample_bank?.99f:v->type==SW_FIDDLE&&!v->string_half?.99945f:.9988f;
-   v->envelope*=v->decay;
-   /* Fade the quiet Now tail, but keep the voice slot and its original
-      envelope until normal retirement. Slot order determines how the
-      other instruments share their noise generator. */
-   if(v->type==SW_STEEL&&v->age>v->gate) {
-    if(v->body2>=1.f)continue;
-    if(v->body2>0.f||(e->modern>.0001f&&v->envelope*v->amplitude<.01f))
-     v->body2+=1.f/256.f;
+   if((quiet_types>>type&1u)&&age>2205u&&envelope*amplitude<.0003f) {v->active=0;continue;}
+   if(age<=v->gate) {envelope*=v->decay;v->envelope=envelope;}
+   else {
+    /* Retire only released tails below the weighted-amplitude floor. This
+       prevents nearly silent guitar/arp tails consuming slots needed by the
+       next written chord, without shortening any held source note. */
+    if(envelope*amplitude<(hiphop>0?.0005f:.00003f)) {v->active=0;continue;}
+    envelope*=type==SW_STEEL?.9992f:type==SW_FIDDLE&&v->sample_bank?.99f:type==SW_FIDDLE&&!v->string_half?.99945f:.9988f;
+    envelope*=v->decay;
+    v->envelope=envelope;
+    /* Fade the quiet Now tail, but keep the voice slot and its original
+       envelope until normal retirement. Slot order determines how the
+       other instruments share their noise generator. */
+    if(type==SW_STEEL) {
+     if(v->body2>=1.f)continue;
+     if(v->body2>0.f||(modern>.0001f&&envelope*amplitude<.01f))
+      v->body2+=1.f/256.f;
+    }
    }
-   if(v->bending&&v->age<SW_SLIDE_FRAMES)v->increment=(uint32_t)((float)v->increment+v->bend_step);
+   if(v->bending&&age<SW_SLIDE_FRAMES)v->increment=(uint32_t)((float)v->increment+v->bend_step);
    else if(v->bending) {v->increment=v->target;v->bending=0;}
-   v->phase+=v->increment;
+   const uint32_t phase=v->phase+v->increment;
+   v->phase=phase;
    #ifdef SW_RENDER_PROFILE
    uint32_t voice_type_mark=sw_profile_now(&e->profile),voice_scope=profile_voice_scope(v);
    #endif
-   switch(v->type) {
+   switch(type) {
    case SW_STEEL: {
-    float x=osc(v->phase);
-    float pluck=string_sample(e,i,v);
+    float x=osc(phase);
+    float pluck=steel_string(e,i,v,age);
     /* Bright picked non-pedal steel, with a clean pickup/amp rolloff. No
        permanently running detuned sine pair underneath the string. */
-    v->filter+=steel_brightness*(pluck-v->filter);
-    v->body1+=.018f*(v->filter-v->body1);
-    s=1.65f*(v->filter-.20f*v->body1)+.035f*x/(1.f+(float)v->age*.0005f);
-    if(e->modern>0)s=s*(1.f-.3f*e->modern)+(.6f*x+.35f*saw(v->phase,v->increment))*.3f*e->modern;
-    if((float)v->age<steel_attack)s*=(float)v->age/steel_attack;
+    float bright=v->filter,body=v->body1;
+    bright+=steel_brightness*(pluck-bright);body+=.018f*(bright-body);
+    v->filter=bright;v->body1=body;
+    s=1.65f*(bright-.20f*body)+.035f*x/(1.f+(float)age*.0005f);
+    if(modern>0)s=s*(1.f-.3f*modern)+(.6f*x+.35f*saw(phase,v->increment))*.3f*modern;
+    if((float)age<steel_attack)s*=(float)age/steel_attack;
     if(v->body2>0.f)s*=1.f-v->body2;
     break; }
    case SW_FIDDLE: {
@@ -1800,7 +1849,7 @@ SW_RAM_AUDIO void sw_render(sw_engine *e,float *stereo,uint32_t frames) {
     }
     v->sample_position+=(float)v->increment*v->sample_scale;
     if(v->sample_position>=SW_FIDDLE_LENGTH)v->sample_position-=SW_FIDDLE_LENGTH-sw_fiddle_loop[v->string_position];
-    a=(float)v->age/v->string_period;if(a<1)s*=a*(2.f-a);
+    if((float)age<v->string_period) {a=(float)age/v->string_period;s*=a*(2.f-a);}
     #ifdef SW_RENDER_PROFILE
     sw_profile_split(&e->profile,pcm_mark,&e->profile.ticks[SW_PROFILE_PCM]);
     #endif
@@ -1813,24 +1862,28 @@ SW_RAM_AUDIO void sw_render(sw_engine *e,float *stereo,uint32_t frames) {
     #ifdef SW_WITH_TIMBRE_BANK
     if(!timbre_ready) {colour=1.f;v->string_slide=1.f;}
     #endif
-    if(colour<.85f*e->modern)colour=.85f*e->modern;
+    if(colour<.85f*modern)colour=.85f*modern;
     v->string_slide+=.001f*(colour-v->string_slide);
     if(v->string_slide>.000001f) {
      /* Independent oscillator: vibrato cannot retune acoustic playback. */
      v->phase2-=v->increment/1000u;
      /* Skip the oscillator read and arithmetic until vibrato depth is nonzero. */
-     if(v->age>6615u) {
-      float depth=(float)(v->age-6615u)/6615.f;if(depth>1)depth=1;
-      v->phase2+=(uint32_t)(int32_t)((float)v->increment*.0046f*depth*osc(v->age*535654u));
+     if(age>6615u) {
+      float depth=age<13230u?(float)(age-6615u)/6615.f:1.f;
+      v->phase2+=(uint32_t)(int32_t)((float)v->increment*.0046f*depth*osc(age*535654u));
      }
      float synth=saw(v->phase2,v->increment);v->body1+=v->string_previous*(synth-v->body1);
      /* Two gentle low-pass poles round the raw saw's high harmonics. A
         bounded amount of feedback preserves a focused bowed midrange. */
-     float bowed=synth-v->body1+.45f*(v->filter-v->body2);
-     v->filter+=v->string_target*(bowed-v->filter);
-     v->body2+=v->string_target*(v->filter-v->body2);
-     float attack=(float)v->age/(v->gate<7938?v->gate/3.f:2646.f);if(attack>1)attack=1;
-     s=s*(1.f-v->string_slide)+.95f*v->body2*v->string_slide*attack*(2.f-attack);
+     const float tone=v->string_target;
+     float low1=v->filter,low2=v->body2;
+     float bowed=synth-v->body1+.45f*(low1-low2);
+     low1+=tone*(bowed-low1);low2+=tone*(low1-low2);
+     v->filter=low1;v->body2=low2;
+     /* Nothing is still attacking after 2646 frames, so skip the division. */
+     float attack=1;
+     if(age<2646u) {attack=(float)age/(v->gate<7938?v->gate/3.f:2646.f);if(attack>1)attack=1;}
+     s=s*(1.f-v->string_slide)+.95f*low2*v->string_slide*attack*(2.f-attack);
     }
     if(v->sample_bank) {
      /* A restrained parallel low-pass distinguishes the second instrument
@@ -1842,10 +1895,10 @@ SW_RAM_AUDIO void sw_render(sw_engine *e,float *stereo,uint32_t frames) {
     break; }
    case SW_BASS: {
     /* Preserve noise consumption so the other players' excitation is stable. */
-    if(v->age<1200)(void)random32(&e->noise);
-    if(v->sample_position>=SW_UPRIGHT_LENGTH||(!v->manual_voice&&e->modern==1.f&&v->age>=1200)) {v->active=0;break;}
+    if(age<1200)(void)random32(&noise_state);
+    if(v->sample_position>=SW_UPRIGHT_LENGTH||(!v->manual_voice&&modern==1.f&&age>=1200)) {v->active=0;break;}
     #ifdef SW_WITH_TIMBRE_BANK
-    if(!timbre_ready) {float x=osc(v->phase);s=(.75f*x+.12f*osc(v->phase*2u))/(1.f+(float)v->age*.00012f);break;}
+    if(!timbre_ready) {float x=osc(phase);s=(.75f*x+.12f*osc(phase*2u))/(1.f+(float)age*.00012f);break;}
     #endif
     if(v->sample_position<SW_UPRIGHT_LENGTH) {
      #ifdef SW_RENDER_PROFILE
@@ -1862,12 +1915,12 @@ SW_RAM_AUDIO void sw_render(sw_engine *e,float *stereo,uint32_t frames) {
     }
     break; }
    case SW_GUITAR: {
-    float pluck=string_sample(e,i,v),acoustic=0;
+    float pluck=guitar_string(e,i,v,age),acoustic=0;
     if(!SW_FORCE_SYNTH(e)&&v->sample_position<SW_ARCHTOP_LENGTH) {
      #ifdef SW_RENDER_PROFILE
      uint32_t pcm_mark=sw_profile_now(&e->profile);
      #endif
-     if(e->modern!=1.f) {
+     if(modern!=1.f) {
       uint32_t at=(uint32_t)v->sample_position,next=at+1;if(next>=SW_ARCHTOP_LENGTH)next=at;
       const uint8_t *sample=period_archtop[v->sample_bank];
       float a0=decode_table[sample[at]],a1=decode_table[sample[next]];
@@ -1879,15 +1932,15 @@ SW_RAM_AUDIO void sw_render(sw_engine *e,float *stereo,uint32_t frames) {
      #endif
     }
     s=SW_FORCE_SYNTH(e)?.85f*pluck:acoustic;
-    if(e->modern>0) {float x=osc(v->phase),amp=saturate((pluck+.15f*x)*(2.f+8.f*e->modern));v->filter+=.18f*(amp-v->filter);s=s*(1.f-e->modern)+(.85f*v->filter+.15f*amp)*e->modern;}
+    if(modern>0) {float x=osc(phase),amp=saturate((pluck+.15f*x)*(2.f+8.f*modern));v->filter+=.18f*(amp-v->filter);s=s*(1.f-modern)+(.85f*v->filter+.15f*amp)*modern;}
     break; }
    case SW_PIANO: {
     /* Short upright chord strokes: recorded hammer/body decay, no looping
        sine sustain. Keep noise RNG consumption unchanged for the other band
        voices so a piano timbre edit cannot alter their excitation. */
-    if(v->age<1000)(void)random32(&e->noise);
+    if(age<1000)(void)random32(&noise_state);
     #ifdef SW_WITH_TIMBRE_BANK
-    if(!timbre_ready) {float x=osc(v->phase);s=(.65f*x+.22f*osc(v->phase*2u)+.1f*osc(v->phase*3u))/(1.f+(float)v->age*.0013f);break;}
+    if(!timbre_ready) {float x=osc(phase);s=(.65f*x+.22f*osc(phase*2u)+.1f*osc(phase*3u))/(1.f+(float)age*.0013f);break;}
     #endif
     if(v->sample_position>=SW_PIANO_LENGTH) {v->active=0;break;}
     #ifdef SW_RENDER_PROFILE
@@ -1905,7 +1958,7 @@ SW_RAM_AUDIO void sw_render(sw_engine *e,float *stereo,uint32_t frames) {
     break; }
    case SW_HORNS: {
     #ifdef SW_WITH_TIMBRE_BANK
-    if(!timbre_ready) {float x=saw(v->phase,v->increment);v->filter+=v->string_target*(x-v->filter);s=v->filter;break;}
+    if(!timbre_ready) {float x=saw(phase,v->increment);v->filter+=v->string_target*(x-v->filter);s=v->filter;break;}
     #endif
     #ifdef SW_RENDER_PROFILE
     uint32_t pcm_mark=sw_profile_now(&e->profile);
@@ -1920,28 +1973,28 @@ SW_RAM_AUDIO void sw_render(sw_engine *e,float *stereo,uint32_t frames) {
     #ifdef SW_RENDER_PROFILE
     sw_profile_split(&e->profile,pcm_mark,&e->profile.ticks[SW_PROFILE_PCM]);
     #endif
-    v->filter+=v->string_target*(saw(v->phase,v->increment)-v->filter);
-    if(e->modern>0) {float x=osc(v->phase);s=reed*(1.f-e->modern)+(.95f*v->filter+.18f*x)*e->modern;}
+    v->filter+=v->string_target*(saw(phase,v->increment)-v->filter);
+    if(modern>0) {float x=osc(phase);s=reed*(1.f-modern)+(.95f*v->filter+.18f*x)*modern;}
     else s=reed;
-    if(v->age<900)s*=(float)v->age/900.f;break; }
-   case SW_SYNTH: {float x=osc(v->phase);s=.7f*x+.2f*osc(v->phase*3)+.1f*osc(v->phase*5);break;}
+    if(age<900)s*=(float)age/900.f;break; }
+   case SW_SYNTH: {float x=osc(phase);s=.7f*x+.2f*osc(phase*3)+.1f*osc(phase*5);break;}
    case SW_PAD: {
     uint32_t detuned=v->increment+v->increment/1000;
     v->phase2+=detuned;
-    s=.5f*saw(v->phase,v->increment)+.5f*saw(v->phase2,detuned);v->filter+=.045f*(s-v->filter);s=v->filter;
-    if(v->age<3500)s*=(float)v->age/3500.f;break; }
+    s=.5f*saw(phase,v->increment)+.5f*saw(v->phase2,detuned);v->filter+=.045f*(s-v->filter);s=v->filter;
+    if(age<3500)s*=(float)age/3500.f;break; }
    case SW_ARP: {
-    float x=osc(v->phase);s=.65f*saw(v->phase,v->increment)+.35f*x;v->filter+=(.06f+.18f*v->envelope)*(s-v->filter);s=v->filter;break; }
+    float x=osc(phase);s=.65f*saw(phase,v->increment)+.35f*x;v->filter+=(.06f+.18f*envelope)*(s-v->filter);s=v->filter;break; }
    case SW_KICK: {
-    float x=osc(v->phase);
-    s=1.05f*x+e->modern*.20f*osc(v->phase*2);if(v->age<1600)v->increment-=v->increment/1900u;
-    if(v->age<180) {noise=(float)(int32_t)random32(&e->noise)*(1.f/2147483648.f);s+=noise*.16f*(1.f-(float)v->age/180.f);}
+    float x=osc(phase);
+    s=1.05f*x+modern*.20f*osc(phase*2);if(age<1600)v->increment-=v->increment/1900u;
+    if(age<180) {noise=(float)(int32_t)random32(&noise_state)*(1.f/2147483648.f);s+=noise*.16f*(1.f-(float)age/180.f);}
     float acoustic=0;
     if(!SW_FORCE_SYNTH(e)&&v->sample_position<SW_ACOUSTIC_KICK_LENGTH) {
      #ifdef SW_RENDER_PROFILE
      uint32_t pcm_mark=sw_profile_now(&e->profile);
      #endif
-     if(e->modern!=1.f) {
+     if(modern!=1.f) {
       uint32_t at=(uint32_t)v->sample_position,next=at+1;if(next>=SW_ACOUSTIC_KICK_LENGTH)next=at;
       const uint8_t *sample=period_kick[v->sample_bank];
       float a0=decode_table[sample[at]],a1=decode_table[sample[next]];
@@ -1952,28 +2005,28 @@ SW_RAM_AUDIO void sw_render(sw_engine *e,float *stereo,uint32_t frames) {
      sw_profile_split(&e->profile,pcm_mark,&e->profile.ticks[SW_PROFILE_PCM]);
      #endif
     }
-    if(!SW_FORCE_SYNTH(e))s=acoustic*(1.f-e->modern)+s*e->modern;break; }
+    if(!SW_FORCE_SYNTH(e))s=acoustic*(1.f-modern)+s*modern;break; }
    case SW_BELL: {
     /* 808-style cowbell: two square waves about a fifth apart through a band-pass */
-    float a1=v->phase<0x80000000u?1.f:-1.f,a2=(uint32_t)(v->phase+(v->phase>>1))<0x80000000u?1.f:-1.f;
+    float a1=phase<0x80000000u?1.f:-1.f,a2=(uint32_t)(phase+(phase>>1))<0x80000000u?1.f:-1.f;
     float x2=.5f*(a1+a2);v->filter+=.35f*(x2-v->filter);v->body1+=.05f*(v->filter-v->body1);s=.9f*(v->filter-v->body1);break; }
    case SW_CLAP:
-    noise=(float)(int32_t)random32(&e->noise)*(1.f/2147483648.f);v->filter+=.12f*(noise-v->filter);
-    s=(noise-v->filter)*((v->age<1200&&(v->age%400)<240)?1.f:.4f);break;
+    noise=(float)(int32_t)random32(&noise_state)*(1.f/2147483648.f);v->filter+=.12f*(noise-v->filter);
+    s=(noise-v->filter)*((age<1200&&(age%400)<240)?1.f:.4f);break;
    case SW_OPEN_HAT:
-    noise=(float)(int32_t)random32(&e->noise)*(1.f/2147483648.f);v->filter+=.08f*(noise-v->filter);s=.55f*(noise-v->filter);break;
+    noise=(float)(int32_t)random32(&noise_state)*(1.f/2147483648.f);v->filter+=.08f*(noise-v->filter);s=.55f*(noise-v->filter);break;
    default:
-    noise=(float)(int32_t)random32(&e->noise)*(1.f/2147483648.f);
+    noise=(float)(int32_t)random32(&noise_state)*(1.f/2147483648.f);
     v->filter+=.23f*(noise-v->filter);s=noise-v->filter;
-    if(v->type==SW_SNARE) {
-     float x=osc(v->phase);s=.56f*(noise-v->filter)+.32f*v->filter+.24f*x/(1.f+(float)v->age*.001f);
-     s+=e->modern*.18f*(osc(v->phase*3)+osc(v->phase*5));
+    if(type==SW_SNARE) {
+     float x=osc(phase);s=.56f*(noise-v->filter)+.32f*v->filter+.24f*x/(1.f+(float)age*.001f);
+     s+=modern*.18f*(osc(phase*3)+osc(phase*5));
      float tap=0;
      if(!SW_FORCE_SYNTH(e)&&v->sample_position<SW_SNARE_LENGTH) {
       #ifdef SW_RENDER_PROFILE
       uint32_t pcm_mark=sw_profile_now(&e->profile);
       #endif
-      if(e->modern!=1.f) {
+      if(modern!=1.f) {
        uint32_t at=(uint32_t)v->sample_position,next=at+1;if(next>=SW_SNARE_LENGTH)next=at;
        const uint8_t *sample=period_snare[v->string_position];float first=decode_table[sample[at]],second=decode_table[sample[next]];
        tap=(first+(second-first)*(v->sample_position-at))*(2.f/32768.f);
@@ -1983,15 +2036,15 @@ SW_RAM_AUDIO void sw_render(sw_engine *e,float *stereo,uint32_t frames) {
       sw_profile_split(&e->profile,pcm_mark,&e->profile.ticks[SW_PROFILE_PCM]);
       #endif
      }
-     if(!SW_FORCE_SYNTH(e))s=tap*(1.f-e->modern)+s*e->modern;
+     if(!SW_FORCE_SYNTH(e))s=tap*(1.f-modern)+s*modern;
     }
-    if(v->type==SW_HAT) {
+    if(type==SW_HAT) {
      float tap=0;
      if(!SW_FORCE_SYNTH(e)&&v->sample_position<SW_ACOUSTIC_HAT_LENGTH) {
       #ifdef SW_RENDER_PROFILE
       uint32_t pcm_mark=sw_profile_now(&e->profile);
       #endif
-      if(e->modern!=1.f) {
+      if(modern!=1.f) {
        uint32_t at=(uint32_t)v->sample_position,next=at+1;if(next>=SW_ACOUSTIC_HAT_LENGTH)next=at;
        const uint8_t *sample=period_hat[v->sample_bank];
        float a0=decode_table[sample[at]],a1=decode_table[sample[next]];
@@ -2002,20 +2055,23 @@ SW_RAM_AUDIO void sw_render(sw_engine *e,float *stereo,uint32_t frames) {
       sw_profile_split(&e->profile,pcm_mark,&e->profile.ticks[SW_PROFILE_PCM]);
       #endif
      }
-     if(!SW_FORCE_SYNTH(e))s=tap*(1.f-e->modern)+s*e->modern;
+     if(!SW_FORCE_SYNTH(e))s=tap*(1.f-modern)+s*modern;
     }
     break;
    }
-   if(v->age<80)s*=(float)v->age/80.f;
-   s*=v->amplitude*v->envelope;
-   if(v->type==SW_BASS&&!v->manual_voice)s*=1.f-e->modern;
-   if(v->type==SW_PAD||v->type==SW_ARP)s*=e->modern;
-   if(v->player==SW_DRUMS&&e->modern>0) {drum_left+=s*v->pan_left;drum_right+=s*v->pan_right;}
+   if(age<80)s*=(float)age/80.f;
+   s*=amplitude*envelope;
+   if(crossfaded>>type&1u) {
+    if(type!=SW_BASS)s*=modern;
+    else if(!v->manual_voice)s*=1.f-modern;
+   }
+   if(v->player==undipped_player) {drum_left+=s*v->pan_left;drum_right+=s*v->pan_right;}
    else {left+=s*v->pan_left;right+=s*v->pan_right;}
    #ifdef SW_RENDER_PROFILE
    sw_profile_split(&e->profile,voice_type_mark,&e->profile.ticks[voice_scope]);
    #endif
   }
+  e->noise=noise_state;
   #ifdef SW_RENDER_PROFILE
   profile_mark=sw_profile_split(&e->profile,profile_mark,&e->profile.ticks[SW_PROFILE_VOICES]);
   if(live_voices>e->profile.peak_voices)e->profile.peak_voices=live_voices;
@@ -2034,7 +2090,7 @@ SW_RAM_AUDIO void sw_render(sw_engine *e,float *stereo,uint32_t frames) {
   #ifdef SW_RENDER_PROFILE
   stage_mark=sw_profile_split(&e->profile,stage_mark,&e->profile.ticks[SW_PROFILE_RECORD]);
   #endif
-  {float duck=1.f-e->modern*e->pump*.46f;e->pump*=.99955f;left=left*duck+drum_left;right=right*duck+drum_right;}
+  {float duck=1.f-modern*e->pump*.46f;e->pump*=.99955f;left=left*duck+drum_left;right=right*duck+drum_right;}
   {uint32_t p=e->delay_pos;float echo=e->delay[p];
    e->delay[p]=(left+right)*.28f+echo*.26f;e->delay_pos=(p+1)&4095;
    left+=echo*e->air*.45f;right+=e->delay[(p+1137)&4095]*e->air*.45f;}
