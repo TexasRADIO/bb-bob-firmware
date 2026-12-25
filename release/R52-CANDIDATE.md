@@ -1,7 +1,8 @@
 # BB-BOB R52 candidate
 
-Built 25 December 2026. **This package passed the heavy-song timing on a unit. It is not released.** Keeps surviving
-power-off, the sound by ear and newer screens are still to be checked on one. Exact package: `BB-BOB-r52-full.fwsc`, hashes in
+Built 25 December 2026. **This package has not run on a unit, and is not released.** The one before it, without
+undo and the safer read, passed the heavy-song timing on a unit. Keeps surviving power-off, the sound by ear and
+newer screens are still to be checked on one. Exact package: `BB-BOB-r52-full.fwsc`, hashes in
 `R52-CANDIDATE.json`. R51 remains the current release.
 
 ## What changed since R51
@@ -9,13 +10,17 @@ power-off, the sound by ear and newer screens are still to be checked on one. Ex
 - **Keeps survive power-off.** A Keep stored while the band is stopped is saved within a second; one stored while
   it plays is saved when it stops, because a flash write interrupts the audio. The screen says KEPT - SAVES WHEN
   YOU STOP, then KEEPS SAVED. If the write fails it says NOT SAVED - KEPT TILL POWER OFF.
+- **Undo the last Keep.** REC on the KEEPS page puts the Keeps back as they were before the last one; pressing it
+  again takes the undo back. It works after a restart too. REC still makes a new tune on every other page.
+- **Saved Keeps are safe from a failed read.** A failed flash read is tried again. If the Keeps still cannot be read
+  at boot, they are left alone and new ones last until power off, instead of being saved over the old ones.
 - **Newer screens.** The full panel setup that Big Beat, BB1 and Compás already have, from Felucca 1.8.4
   (GPL-3.0, Leo Kuroshita and foomatic). Without it newer FM-1s can show washed-out colours or a blank screen.
   R51 already accepted the newer flash chip.
 - **USB commands are no longer dropped.** The updater's check could swallow a BB-BOB command that arrived just
   after the main loop had looked for one: no effect, no reply. STOP and PLAY were affected. R51 lost 2 of 75
   requests in the emulator; R52 lost 0 of 222.
-- **Heavy songs no longer miss audio deadlines** (confirmed on a unit, muted). The audio half is 256 frames
+- **Heavy songs no longer miss audio deadlines** (confirmed on a unit, muted, with the package before this one). The audio half is 256 frames
   instead of 128, so a burst of notes has twice as long to be worked out, and the renderer does the same arithmetic
   with fewer memory reads, branches and divisions. The sound is identical, sample for sample. A key press sounds
   about 3 ms later than in R51.
@@ -36,11 +41,14 @@ across an update needs a change to the update loader, which R52 deliberately lea
   data, and the shipped voice bank still validating with Keeps stored behind it.
 - In the FM-1 emulator (joakimeriksson/fm1-emu 80943d6) the full package boots, saves, restarts and recalls Keeps
   on both flash chips. The emulator does not show whether a newer panel's colours are right.
+- Failed and garbled reads, and undo before and after a restart, are part of the same test.
+- R52 and Big Beat 160 accept each other's standard packages: both apps' update code and both loaders, run on a
+  computer against a simulated flash. R52 also accepts Telegram 101 FM-1 857, Compás 1.4 and BB1 2.4.
 - The loader is byte-identical to R51's. Rebuilding the R51 source here gives R51's published package exactly.
 - The sound is unchanged: every song at six style settings (300 runs of 20 seconds, with keys played in 50 of them)
   gives the same output, bit for bit, before and after the renderer change, and `tests/half_size_test.c` checks 200
   runs at 128 and 256 frames.
-- Application 565,440 bytes of 581,564. RAM headroom 8,980 bytes (4,096 required).
+- Application 565,936 bytes of 581,564. RAM headroom 8,784 bytes (4,096 required).
 
 ## Heavy songs
 
@@ -61,7 +69,8 @@ The emulator had played the same package for 69 seconds a case.
 The deadline was 69,659 ticks. The emulator found the right songs and came within about 1% on three of the peaks, but it
 read up to 9% low on the others and showed far fewer misses. Its figures are not a pass.
 
-The package here has a deadline of 139,319 ticks. Codex timed it on the same unit on 25 December, muted, 180
+The second package (`ce276f4`, SHA-256 `0b527e221c63bc7feacbfbe93b0085a98fc658ca29d3c2fdbb1c478247e662be`) has the
+longer halves, a deadline of 139,319 ticks, and the same sound engine as this one. Codex timed it on the same unit on 25 December, muted, 180
 seconds a case, with no misses and no MIDI drops. The emulator peaks are from 69 seconds a case.
 
 | Song | Now | FUNK | Unit peak | Of deadline | Unit misses | Emulator peak |
@@ -78,3 +87,5 @@ Ida Red at both settings and Tulsa at full Now were also played through to the e
 and no misses. Ida Red at 25% and 75% Now peaked at 131,663 and 131,333. The margin at
 Ida Red halfway to Now is small (2.3%), so any later change to the sound engine needs this unit test again
 (`docs/R52-TIMING-TEST.md`).
+
+This package gives exactly the same emulator peaks in all seven cases. Its unit run is still to be done.

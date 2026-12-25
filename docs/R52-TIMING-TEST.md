@@ -1,7 +1,7 @@
 # BB-BOB R52: checks on a unit
 
-The first R52 package missed deadlines on a unit in five of these cases. The package was changed after that and passed
-all seven on 25 December. Check 2 has not been done. Nothing here is a release step.
+The first R52 package missed deadlines on a unit in five of these cases. The second (`ce276f4`) passed all seven on
+25 December. The current one adds undo and a safer read of the Keeps, and has not run on a unit. Nothing here is a release step.
 
 ## 1. Heavy-song timing (about 22 minutes, muted)
 
@@ -37,6 +37,7 @@ script starts a new window before every case, so that does not reach the results
 1. Choose a song, change the tempo, press SAVE twice. Within a second the screen says KEEPS SAVED.
 2. HOME, PLAY. While it plays press SAVE, turn to slot 2, press SAVE. The screen says KEPT - SAVES WHEN YOU STOP.
 3. HOME, PLAY to stop. The screen says KEEPS SAVED. Switch the power off and on.
-4. SAVE shows slots 1 and 2 as KEPT. PLAY recalls the first with its tempo.
+4. SAVE shows slots 1 and 2 as KEPT. REC says LAST KEEP UNDONE and empties slot 2; REC again brings it back. PLAY
+   recalls the first with its tempo.
 
 Listen at step 3: the write silences the output for a moment, half a second after the last sound.
