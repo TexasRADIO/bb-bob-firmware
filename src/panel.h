@@ -32,6 +32,9 @@ typedef struct {
     inside the target's audio interrupt mask. */
  uint16_t call_slots[24],family_counts[5],call_count;
  uint8_t mapped_family,mapped_bank,cue_touch;
+ /* keep_store: the platform can save Keeps to flash. keeps_dirty: a Keep is
+    waiting for the band to stop, because a flash write interrupts audio. */
+ uint8_t keep_store,keeps_dirty;
 } sw_panel;
 void sw_panel_init(sw_panel *p);
 void sw_panel_button(sw_engine *e,sw_panel *p,uint32_t button);
@@ -43,6 +46,8 @@ void sw_panel_keys_poll(sw_engine *e,sw_panel *p,uint32_t levels,uint32_t presse
 void sw_panel_encoder(sw_engine *e,sw_panel *p,uint32_t encoder,int32_t steps);
 void sw_panel_key(sw_engine *e,sw_panel *p,uint32_t key,uint32_t down);
 void sw_panel_cue(sw_engine *e,sw_panel *p,uint32_t cue);
+/* The platform saved the Keeps (or could not); clears keeps_dirty either way. */
+void sw_panel_keeps_saved(sw_panel *p,uint32_t ok);
 void sw_panel_release(sw_engine *e,sw_panel *p);
 /* Planner work belongs in main context, outside the audio interrupt lock. */
 void sw_panel_service(sw_engine *e,sw_panel *p);

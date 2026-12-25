@@ -26,7 +26,11 @@ static void fresh(sw_engine *e,sw_panel *p) {
 }
 static void keep(sw_engine *e,sw_panel *p) {
  if(e->pending_ready||e->classic_request||p->request) {say(p,"WAIT FOR NEXT BAR");return;}
- sw_keep *k=&p->keeps[p->slot];k->valid=1;k->seed=e->song.seed;k->classic_id=e->song.classic_id;k->key=e->song.key;k->form=e->song.form;k->bpm=e->bpm;k->players=e->players;k->swing=(uint8_t)e->swing;k->modern=(uint8_t)(e->modern_target*100.f+.5f);k->hiphop=(uint8_t)(e->hiphop_target*100.f+.5f);k->air=(uint8_t)(e->air*100.f+.5f);k->glow=(uint8_t)(e->glow*100.f+.5f);k->swell=(uint8_t)(e->swell*100.f+.5f);k->fiddle=e->fiddle_colour;k->texture=e->texture;k->auto_bob=e->auto_calls;k->source_solos=e->source_solos;say(p,"KEPT UNTIL POWER OFF");
+ sw_keep *k=&p->keeps[p->slot];k->valid=1;k->seed=e->song.seed;k->classic_id=e->song.classic_id;k->key=e->song.key;k->form=e->song.form;k->bpm=e->bpm;k->players=e->players;k->swing=(uint8_t)e->swing;k->modern=(uint8_t)(e->modern_target*100.f+.5f);k->hiphop=(uint8_t)(e->hiphop_target*100.f+.5f);k->air=(uint8_t)(e->air*100.f+.5f);k->glow=(uint8_t)(e->glow*100.f+.5f);k->swell=(uint8_t)(e->swell*100.f+.5f);k->fiddle=e->fiddle_colour;k->texture=e->texture;k->auto_bob=e->auto_calls;k->source_solos=e->source_solos;
+ p->keeps_dirty=p->keep_store;say(p,!p->keep_store?"KEPT UNTIL POWER OFF":e->playing?"KEPT - SAVES WHEN YOU STOP":"KEPT");
+}
+void sw_panel_keeps_saved(sw_panel *p,uint32_t ok) {
+ p->keeps_dirty=0;say(p,ok?"KEEPS SAVED":"NOT SAVED - KEPT TILL POWER OFF");
 }
 void sw_panel_edge(sw_engine *e,sw_panel *p,uint32_t id,uint32_t down) {
  if(id>=14)return;sw_panel_touch(p);

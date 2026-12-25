@@ -1,8 +1,9 @@
 /* SPDX-License-Identifier: GPL-3.0-only
  * BB-SWING platform: pinned Felucca hardware layer, original instrument above it.
  * No hidden autosave or hardware traffic from build tools. Base machine (bb_base.h): USB MIDI always on,
- * the M-UPGRADE way home to BB1, remote STOP/telemetry, SAFE MODE instead of UBOOT. The only flash it can
- * write is the M-UPGRADE staging area, and only when the host starts an update. */
+ * the M-UPGRADE way home to BB1, remote STOP/telemetry, SAFE MODE instead of UBOOT. The only flash it writes
+ * by itself is the Keeps journal (keep_store.h), after KEEP and only while the band is stopped; the update
+ * staging area and the bank slots are written only when the host asks. */
 #include <stdint.h>
 #include "fm1_time.h"
 #include "fm1_sys.h"
@@ -18,7 +19,7 @@
 #endif
 #include "fm1_lcd_hw.h"
 #include "../vendor/fm1/src/libc.c"
-#include "../vendor/fm1/src/lcd.c"
+#include "bb_lcd.inc"
 #include "swing.h"
 #include "display.h"
 #include "bob_identity.h"
@@ -27,6 +28,7 @@
 #include "timbre_bank.h"
 #endif
 #include "bb_base.h"
+#include "keep_store.h"
 #include "showbill.h"
 #include "art_bank.h"
 #include "art2.h"
@@ -292,6 +294,55 @@ static void fm1_fault(const fm1_crash_t *crash) {
 static void command(uint32_t id,int value) {uint32_t start=critical_begin();sw_command(&band,id,value);critical_end(start);}
 static void bb_band_stop(void) {if(band.playing)command(SW_PLAY,0);command(SW_MASTER,0);}
 static void bb_band_play(void) {if(!band.playing){command(SW_MASTER,0);command(SW_PLAY,0);}}
+/* SELECT: load one song and the two style levels for a muted hardware test, prepared in the
+   foreground as input() does. bb_service has already checked stopped, master held at zero and
+   normal boot. Returns 1 when refused; nothing starts. */
+static uint32_t bb_band_select(uint32_t slot,uint32_t modern,uint32_t hiphop) {
+ if(modern>100||hiphop>100||band.pending_ready||band.classic_request||panel.request||!sw_classic_available(slot))return 1;
+ command(SW_CLASSIC_MODE,1);command(SW_CLASSIC_SELECT,(int)slot);
+ if(!sw_prepare_classic(&band,slot))return 1;
+ band.classic_request=0;command(SW_MASTER,0);
+ command(SW_MODERN,(int)modern);command(SW_HIPHOP,(int)hiphop);
+ return 0;
+}
+/* ---- Keeps in flash (keep_store.h) ---- */
+static uint8_t keep_page[SW_KS_PAGE] __attribute__((section(".pool"),aligned(4)));
+/* A write masks every interrupt: tens of ms for an erase, so the DMA would repeat its last
+   buffer and a lit LED row would stay on. Silence and blank them first, in the same mask. */
+static uint32_t keep_mask(void) {
+ uint32_t f;
+ fm1_wdt_feed();f=irq_save();
+ FM1_PR(FM1_PA, FM1_OUT) &= ~((1u<<9)|(1u<<10));
+ FM1_PR(FM1_PH, FM1_OUT) &= ~((1u<<6)|(1u<<9));
+ for(uint32_t i=0;i<SW_HALF_FRAMES*4;i++)dma[i]=0;
+ return f;
+}
+static int keep_read(uint32_t offset,uint8_t *page) {return ota_fread(offset,page,SW_KS_PAGE);}
+static int keep_erase(uint32_t sector) {
+ uint32_t took,f=keep_mask();int rc=FL_FAR(fl_erase4k_ram)(sector,&took);
+ irq_restore(f);return rc;
+}
+static int keep_program(uint32_t offset,const uint8_t *page) {
+ uint32_t took,f=keep_mask();int rc=FL_FAR(fl_prog_ram)(offset,page,SW_KS_PAGE,&took);
+ irq_restore(f);return rc;
+}
+static const sw_keep_flash keep_flash={keep_read,keep_erase,keep_program};
+/* Boot only, before audio starts. Without the show/voice bank or a known flash chip,
+   Keeps stay temporary, as they were before R52. */
+static void keeps_boot(uint32_t bank_ready) {
+ if(!bb_flash_ok||!bank_ready)return;
+ sw_keep_store_load(&keep_flash,panel.keeps,keep_page);panel.keep_store=1;
+}
+/* Main loop: saves a waiting Keep once nothing has sounded or been touched for half a second. */
+static void keeps_service(void) {
+ static uint32_t quiet_since;
+ uint32_t busy=band.playing||fm1_in.notes||fm1_in.buttons||sw_call_active(&band)||bb_bank_writer_held();
+ for(uint32_t i=0;i<SW_VOICES&&!busy;i++)busy=band.voice[i].active;
+ if(busy||!panel.keeps_dirty) {quiet_since=milliseconds;return;}
+ if(milliseconds-quiet_since<500u)return;
+ lcd_sync();
+ sw_panel_keeps_saved(&panel,sw_keep_store_save(&keep_flash,panel.keeps,keep_page)==SW_KS_OK);
+}
 #ifdef SW_PEAK_CONTEXT
 static uint32_t peak_context_reply(uint8_t *out,uint32_t page){
  uint32_t w[26],count=7;
@@ -427,6 +478,7 @@ void fm1_cstart(void) {
  #endif
  #endif
  sw_init(&band,301026u);sw_panel_init(&panel);sw_showbill_init(&showbill);sw_showbill_set_art(0);band.master=band.master_target=0;
+ keeps_boot(boot_timbre_ready);
  /* Boot foreground only, after SAFE decision and before audio/scan start. */
  if(sw_art_bank_open(&packed_art,art_mirror_load(),SW_ART_BANK_BYTES,fm1_wdt_feed)){sw_showbill_set_art(&packed_art.art);boot_art_ready=sw_art2_ready();
   #ifdef SW_DIAGNOSTICS
@@ -460,12 +512,13 @@ void fm1_cstart(void) {
  for(;;) {
   fm1_wdt_feed();
   usb_retry(milliseconds);
-  bb_service(bb_band_stop,bb_band_play,band.playing,(uint32_t)(band.master_target*100.f+.5f));
+  bb_service(bb_band_stop,bb_band_play,bb_band_select,band.playing,(uint32_t)(band.master_target*100.f+.5f));
   bb_bank_console_service(bb_band_stop,band.playing,(uint32_t)(band.master_target*100.f+.5f));
   #ifdef SW_DIAGNOSTICS
   diagnostic_lcd_poll();
   #endif
   if(!bb_bank_writer_held())input();
+  keeps_service();
   /* Sampling the pot is not a user gesture. Resetting the presentation timers
      here on every 25 ms poll prevents the show from ever becoming visible.
      sw_panel_observe reports a meaningful level change without ADC chatter. */
