@@ -1,9 +1,9 @@
 # BB-BOB R52 candidate
 
 Built 25 December 2026. **Not released.** Joe checked this package by hand on an FM-1 on 26 December: Keeps came
-back after a real power-off, undo and recall worked, and the sound, the save and the screen colours were right. The
-package before it, without undo and the safer read, passed the heavy-song timing on the same unit; this one still has
-to. That unit has the original flash chip, so the newer chip and newer screens have not been tried. Exact package: `BB-BOB-r52-full.fwsc`, hashes in
+back after a real power-off, undo and recall worked, and the sound, the save and the screen colours were right. Codex
+timed it on the same unit the same day: no misses in the seven heavy cases, and a normal return to the standard Big
+Beat 161 package. That unit has the original flash chip, so the newer chip and newer screens have not been tried. Exact package: `BB-BOB-r52-full.fwsc`, hashes in
 `R52-CANDIDATE.json`. R51 remains the current release.
 
 ## What changed since R51
@@ -89,4 +89,14 @@ and no misses. Ida Red at 25% and 75% Now peaked at 131,663 and 131,333. The mar
 Ida Red halfway to Now is small (2.3%), so any later change to the sound engine needs this unit test again
 (`docs/R52-TIMING-TEST.md`).
 
-This package gives exactly the same emulator peaks in all seven cases. Its unit run is still to be done.
+This package ran the same test on the same unit on 26 December, 180 seconds a case, with no misses and no MIDI drops:
+
+| Song | Now | FUNK | Unit peak | Of deadline |
+| --- | ---: | ---: | ---: | ---: |
+| Ida Red | 50 | 0 | 136,177 | 97.7% |
+| Take Me Back to Tulsa | 100 | 0 | 130,120 | 93.4% |
+| Smith's Reel | 0 | 0 | 127,553 | 91.6% |
+| Ida Red | 0 | 0 | 133,724 | 96.0% |
+| Spanish Two Step | 25 | 0 | 121,005 | 86.9% |
+| Take Me Back to Tulsa | 100 | 100 | 108,821 | 78.1% |
+| San Antonio Rose | 0 | 0 | 121,984 | 87.6% |
