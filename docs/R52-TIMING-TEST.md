@@ -1,7 +1,8 @@
 # BB-BOB R52: checks on a unit
 
 The first R52 package missed deadlines on a unit in five of these cases. The second (`ce276f4`) passed all seven on
-25 December. The current one adds undo and a safer read of the Keeps, and has not run on a unit. Nothing here is a release step.
+25 December. The current one adds undo and a safer read of the Keeps. It passed check 2 on
+26 December (Joe, by hand); check 1 is still to be run on it. Nothing here is a release step.
 
 ## 1. Heavy-song timing (about 22 minutes, muted)
 

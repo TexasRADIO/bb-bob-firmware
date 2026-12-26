@@ -1,8 +1,9 @@
 # BB-BOB R52 candidate
 
-Built 25 December 2026. **This package has not run on a unit, and is not released.** The one before it, without
-undo and the safer read, passed the heavy-song timing on a unit. Keeps surviving power-off, the sound by ear and
-newer screens are still to be checked on one. Exact package: `BB-BOB-r52-full.fwsc`, hashes in
+Built 25 December 2026. **Not released.** Joe checked this package by hand on an FM-1 on 26 December: Keeps came
+back after a real power-off, undo and recall worked, and the sound, the save and the screen colours were right. The
+package before it, without undo and the safer read, passed the heavy-song timing on the same unit; this one still has
+to. That unit has the original flash chip, so the newer chip and newer screens have not been tried. Exact package: `BB-BOB-r52-full.fwsc`, hashes in
 `R52-CANDIDATE.json`. R51 remains the current release.
 
 ## What changed since R51
