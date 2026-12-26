@@ -1,10 +1,10 @@
-# BB-BOB R52 candidate
+# BB-BOB R52: changes and checks
 
-Built 25 December 2026. **Not released.** Joe checked this package by hand on an FM-1 on 26 December: Keeps came
+Joe approved this package for release on 26 December 2026; the notes are in `R52-RELEASE-NOTES.md`. Joe checked this package by hand on an FM-1 on 26 December: Keeps came
 back after a real power-off, undo and recall worked, and the sound, the save and the screen colours were right. Codex
 timed it on the same unit the same day: no misses in the seven heavy cases, and a normal return to the standard Big
 Beat 161 package. That unit has the original flash chip, so the newer chip and newer screens have not been tried. Exact package: `BB-BOB-r52-full.fwsc`, hashes in
-`R52-CANDIDATE.json`. R51 remains the current release.
+`R52-RELEASE.json`.
 
 ## What changed since R51
 
@@ -21,7 +21,7 @@ Beat 161 package. That unit has the original flash chip, so the newer chip and n
 - **USB commands are no longer dropped.** The updater's check could swallow a BB-BOB command that arrived just
   after the main loop had looked for one: no effect, no reply. STOP and PLAY were affected. R51 lost 2 of 75
   requests in the emulator; R52 lost 0 of 222.
-- **Heavy songs no longer miss audio deadlines** (confirmed on a unit, muted, with the package before this one). The audio half is 256 frames
+- **Heavy songs no longer miss audio deadlines** (confirmed on a unit, muted). The audio half is 256 frames
   instead of 128, so a burst of notes has twice as long to be worked out, and the renderer does the same arithmetic
   with fewer memory reads, branches and divisions. The sound is identical, sample for sample. A key press sounds
   about 3 ms later than in R51.

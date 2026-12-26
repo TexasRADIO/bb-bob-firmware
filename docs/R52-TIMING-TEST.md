@@ -1,8 +1,8 @@
 # BB-BOB R52: checks on a unit
 
 The first R52 package missed deadlines on a unit in five of these cases. The second (`ce276f4`) passed all seven on
-25 December. The current one adds undo and a safer read of the Keeps. It passed check 2 on
-26 December (Joe, by hand); check 1 is still to be run on it. Nothing here is a release step.
+25 December. The current one adds undo and a safer read of the Keeps. It passed both on
+26 December (check 1 by Codex, check 2 by Joe). Repeat check 1 after any change to the sound engine.
 
 ## 1. Heavy-song timing (about 22 minutes, muted)
 
@@ -26,7 +26,7 @@ python3 tools/fm1_native_r52_test.py          # writes release/R52-HEAVY-TIMING.
 
 The cases come from playing all 50 songs at six style settings on a computer and counting voices, at the default
 texture and at full texture; both give the same songs. Voice counts choose what to time. They are not timing;
-`release/R52-CANDIDATE.md` has the unit result for the first package and emulator peaks for this one.
+`release/R52-CANDIDATE.md` has the unit results.
 
 Each case plays 180 seconds with MASTER held at zero and restarts a song that ends early. A missed deadline is
 recorded and the run continues. A case is clean when `over_budget` and `dma_misses` are both 0; one audio half is

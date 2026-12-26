@@ -16,9 +16,11 @@
   "banks_in_fwsc": true,
   "revision": 52,
   "peak_context_diagnostic": false,
-  "candidate": true,
-  "hardware_tested": false,
-  "hardware_qualified": false,
-  "public_release": false,
-  "render_placement": "RAMTEXT"
+  "candidate": false,
+  "hardware_tested": true,
+  "hardware_qualified": true,
+  "public_release": true,
+  "render_placement": "RAMTEXT",
+  "hardware_result": "Exact R52 package on one FM-1 with the original flash chip, 26 December 2026. Joe checked Keeps after a real power-off, undo, recall, sound and screen colours by hand. Codex ran seven heavy-song cases, muted, 180 seconds each: zero over-budget halves, DMA misses and MIDI drops; highest peak 97.7% of the deadline. A normal update to Big Beat 161 followed.",
+  "not_tested": "A unit with the newer flash chip or the newer screen."
 }

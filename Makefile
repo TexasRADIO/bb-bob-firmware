@@ -6,7 +6,7 @@ ART ?= release/art.bank
 VOICE ?= release/voice.bank
 LOADER ?= build/r52-saved-keeps/loader.bin
 OUTPUT ?= release/BB-BOB-r52-full.fwsc
-RELEASE_MANIFEST ?= release/R52-CANDIDATE.json
+RELEASE_MANIFEST ?= release/R52-RELEASE.json
 
 package:
 	PYTHONDONTWRITEBYTECODE=1 python3 tools/embed_banks.py \
