@@ -13,3 +13,6 @@ __pycache__/
 /build/browser-player/
 /tools/__pycache__/
 /build/editor-candidate/
+/build/r52-saved-keeps/*
+!/build/r52-saved-keeps/REPORT.json
+!/build/r52-saved-keeps/loader.bin

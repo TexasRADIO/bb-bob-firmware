@@ -28,7 +28,7 @@ def decode(data, key=0xFFFF):
     return bytes(out)
 
 
-def unpack(package):
+def unpack(package, any_revision=False):
     raw = package.read_bytes()
     logical = bytearray()
     identity = ""
@@ -40,7 +40,8 @@ def unpack(package):
     logical += raw[960:]
     header = decode(logical[:64])
     total, count = struct.unpack_from("<IH", header, 4)
-    if identity != PRODUCT or total != len(logical) or count != 2:
+    known = identity.startswith(PRODUCT[:-3]) if any_revision else identity == PRODUCT
+    if not known or total != len(logical) or count != 2:
         raise ValueError("unexpected base package identity or layout")
     entries = logical[64:64 + count * 80]
     payload = {}

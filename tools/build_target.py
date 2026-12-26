@@ -4,7 +4,7 @@ import argparse,hashlib,json,os,pathlib,re,subprocess,sys
 ROOT=pathlib.Path(__file__).resolve().parents[1]
 import identity
 identity.check()
-p=argparse.ArgumentParser();p.add_argument('--inside',action='store_true');p.add_argument('--diagnostics',action='store_true',help='Separate offline diagnostic image with resettable probes; base-machine retains bank/Showbill, legacy excludes art; not an installer');p.add_argument('--half-frames',type=int,choices=[128,256],default=128);p.add_argument('--pack-leon',action='store_true',help='Offline opt-in lossless Leon storage candidate; target CPU cost is not qualified');p.add_argument('--timbre-bank',action='store_true',help='Offline opt-in acoustic PCM bank/cache candidate; no installer');p.add_argument('--voice-bank',action='store_true',help='R38 show/voice bank at 0xB4000 (implied by --base-machine)');p.add_argument('--frozen-cue-sha256',help='Explicitly compile the selected output folder leon_pcm.h after matching this SHA; never regenerate/reuse it implicitly.')
+p=argparse.ArgumentParser();p.add_argument('--inside',action='store_true');p.add_argument('--diagnostics',action='store_true',help='Separate offline diagnostic image with resettable probes; base-machine retains bank/Showbill, legacy excludes art; not an installer');p.add_argument('--half-frames',type=int,choices=[128,256],help='Audio half size. Base machine: 256 (R52; 128 in R37-R51 misses deadlines on heavy songs). Others: 128');p.add_argument('--pack-leon',action='store_true',help='Offline opt-in lossless Leon storage candidate; target CPU cost is not qualified');p.add_argument('--timbre-bank',action='store_true',help='Offline opt-in acoustic PCM bank/cache candidate; no installer');p.add_argument('--voice-bank',action='store_true',help='R38 show/voice bank at 0xB4000 (implied by --base-machine)');p.add_argument('--frozen-cue-sha256',help='Explicitly compile the selected output folder leon_pcm.h after matching this SHA; never regenerate/reuse it implicitly.')
 p.add_argument('--base-machine',action='store_true',help='Offline P0r5 USB/SAFE/TRS candidate with the acoustic bank; separate output, no installer')
 p.add_argument('--peak-context',action='store_true',help='Whole-half context/freeze/remote-start diagnostic, no detailed render probes')
 p.add_argument('--ram-audio',action='store_true',help='Explicit comparative RAM render candidate; default keeps render code in XIP')
@@ -15,7 +15,8 @@ if args.base_machine:
  if args.pack_leon:p.error('Base-machine candidate retains raw-Leon configuration')
  args.timbre_bank=True
  args.voice_bank=True
-if args.half_frames!=128 and not (args.diagnostics or args.base_machine and args.peak_context):p.error('Alternate half size requires an explicit diagnostic or peak-context base-machine build')
+if args.half_frames is None:args.half_frames=256 if args.base_machine else 128
+if args.half_frames!=128 and not (args.diagnostics or args.base_machine):p.error('256-frame halves need the base machine or a diagnostic build')
 manifest=json.loads((ROOT/'vendor/fm1/IMPORT_MANIFEST.json').read_text())
 for row in manifest['files']:
  assert hashlib.sha256((ROOT/'vendor/fm1'/row['destination']).read_bytes()).hexdigest()==row['sha256'],row['destination']
@@ -70,7 +71,7 @@ if args.ram_audio:flags+=['-DSW_TARGET_RAM_AUDIO=1']
 call_index=out/'call-index.json' if (out/'call-index.json').exists() else ROOT/'build/call-index.json'
 subprocess.run([sys.executable,'tools/showbill_calls.py',str(call_index),'tools/call-figure-assignments.json',str(out/'showbill_calls.h')],cwd=ROOT,check=True)
 objects=[]
-for name,source in [('crt0','vendor/fm1/crt0.S'),('fm1_vec','vendor/fm1/hal/fm1_vec.S'),('fm1_isr','vendor/fm1/hal/fm1_isr.S'),('swing','src/swing.c'),('display','src/display.c'),('rodeo','src/rodeo.c'),('panel','src/panel.c'),('showbill','src/showbill.c'),('bank','src/bank.c'),('art_bank','src/art_bank.c'),('art2','src/art2.c'),('bob_identity','src/bob_identity.c'),*([('bb_base','src/bb_base.c'),('bb_bank_writer','src/bb_bank_writer.c')] if args.base_machine else []),*([('timbre_bank','src/timbre_bank.c')] if args.timbre_bank else []),*([('voice_bank','src/voice_bank.c')] if args.voice_bank else []),*([('diagnostics','src/diagnostics.c')] if args.diagnostics else []),('main','src/fm1_main.c')]:
+for name,source in [('crt0','vendor/fm1/crt0.S'),('fm1_vec','vendor/fm1/hal/fm1_vec.S'),('fm1_isr','vendor/fm1/hal/fm1_isr.S'),('swing','src/swing.c'),('display','src/display.c'),('rodeo','src/rodeo.c'),('panel','src/panel.c'),('keep_store','src/keep_store.c'),('showbill','src/showbill.c'),('bank','src/bank.c'),('art_bank','src/art_bank.c'),('art2','src/art2.c'),('bob_identity','src/bob_identity.c'),*([('bb_base','src/bb_base.c'),('bb_bank_writer','src/bb_bank_writer.c')] if args.base_machine else []),*([('timbre_bank','src/timbre_bank.c')] if args.timbre_bank else []),*([('voice_bank','src/voice_bank.c')] if args.voice_bank else []),*([('diagnostics','src/diagnostics.c')] if args.diagnostics else []),('main','src/fm1_main.c')]:
  compile_flags=['-O2' if flag=='-Os' else flag for flag in flags] if name=='swing' else flags
  obj=out/(name+'.o');run('pi32v2/bin/clang',*compile_flags,'-c',source,'-o',obj);objects.append(obj)
  if source.endswith('.c'):run('pi32v2/bin/clang',*compile_flags,'-S',source,'-o',out/(name+'.s'))

@@ -1,6 +1,30 @@
-# BB-BOB R51 release package
+# BB-BOB R52
 
-R51 is the tested 50-song Dance Hall build for the FM-1. The full package is
+R52 is the current BB-BOB for the FM-1. The full package is `release/BB-BOB-r52-full.fwsc`. Keeps now survive
+power-off and the last one can be undone, newer FM-1 screens get the setup they need, and the heaviest songs no longer
+miss audio deadlines. Installing it clears any Keeps on the FM-1. See [the release notes](release/R52-RELEASE-NOTES.md),
+[what changed and how it was checked](release/R52-CANDIDATE.md) and [the unit checks](docs/R52-TIMING-TEST.md).
+
+It has run on an FM-1 with the original flash chip. A unit with the newer chip or screen has not been tried.
+
+To rebuild it, unpack JieLi's Linux toolchain 20260730.1 (`JIELI_TOOLCHAIN` for Docker, or `/opt/jieli` with
+`--inside` on Linux x86-64), then:
+
+```sh
+python3 tools/build_target.py --inside --base-machine --ram-audio --output-dir build/r52-saved-keeps \
+  --frozen-cue-sha256 9eb481b61772b5f6e8397af6d8ea58bcf85b9ad36e697bfc0f2da31ff8101f9d
+python3 tools/sdk_files.py --base release/BB-BOB-r52-app-base.fwsc --output build/host/ac79-sdk
+AC79_SDK=build/host/ac79-sdk python3 tools/package_full_install_r117.py \
+  --target build/r52-saved-keeps --output build/host/BB-BOB-r52-app-base.fwsc
+make package BASE_PACKAGE=build/host/BB-BOB-r52-app-base.fwsc OUTPUT=build/host/BB-BOB-r52-full.fwsc
+make test
+```
+
+The same steps on the R51 source give R51's published application and full package, byte for byte.
+
+# Previous release: BB-BOB R51
+
+R51 was the tested 50-song Dance Hall build for the FM-1. The full package is
 `release/BB-BOB-r51-full.fwsc`; it contains the application, timbre bank,
 show/voice bank and artwork bank. It installs directly on a supported FM-1
 without BB1 as a prerequisite. The USB editor is not part of R51.

@@ -15,9 +15,11 @@
 #define RING_PUBLISH() __asm__ volatile("" ::: "memory")
 /* Writes are confined to M-UPGRADE staging plus the fixed, host-held bank slots.
  * ota_in_area below remains staging-only; the bank console applies its own stopped,
- * master-zero, held-session protocol before either bank range is reachable. */
+ * master-zero, held-session protocol before either bank range is reachable.
+ * The Keeps journal (keep_store.h) has the unused tail of the show/voice slot. */
 #define FL_RANGE_OK(off, n) (FL_IN(off, n, FL_OTA_LO, FL_OTA_HI) || \
                              FL_IN(off, n, 0xA0000u, 0xB4000u) || \
+                             FL_IN(off, n, SW_KS_OFFSET, SW_KS_OFFSET + SW_KS_BYTES) || \
                              FL_IN(off, n, 0xE8000u, 0xFC000u))
 #include "fm1_flash.h"
 #include "fm1_flash_id.h"
@@ -43,6 +45,7 @@ static uint8_t bb_flash_ok;
 /* ---- ota.c hooks (the SysEx frame hooks are in usb.c) ---- */
 static uint32_t ota_now_ms(void) { return milliseconds; }
 static void ota_idle(void) { fm1_wdt_feed(); }
+static int ota_frame_reserved(const uint8_t *p, uint32_t n) { return bb_sx_command(p, n) != 0; }
 static int ota_in_area(uint32_t off, uint32_t n) { return FL_IN(off, n, FL_OTA_LO, FL_OTA_HI); }   /* == ota.c OTA_AREA */
 static int ota_erase(uint32_t off)
 {
@@ -251,15 +254,17 @@ static uint32_t bb_profile_set(uint32_t flags, uint32_t playing)
  * stop() stops the band and zeroes the master; play() starts the prepared band without changing master.
  * Neither callback blocks for long except ota_session,
  * which is the deliberate return. */
-static void bb_service(void (*stop)(void), void (*play)(void), uint32_t playing, uint32_t master)
+static void bb_service(void (*stop)(void), void (*play)(void),
+                       uint32_t (*select)(uint32_t song, uint32_t now, uint32_t funk), uint32_t playing, uint32_t master)
 {
     static uint8_t out[160];
     const uint8_t *p;
-    uint32_t n, cmd, len = 0, arg = 0, has_arg = 0;
+    uint32_t n, cmd, len = 0, arg = 0, has_arg = 0, now = 0, funk = 0, has_style = 0;
     bb_midi_drain();
     bb_selftest_inputs(&bb_test, fm1_in.notes, fm1_in.buttons, 0, -1);
     if (ota_frame_get(&p, &n) && (cmd = bb_sx_command(p, n)) != 0) {
         if (n > 4u) { arg = p[4]; has_arg = 1; }
+        if (n == 7u) { now = p[5]; funk = p[6]; has_style = 1; }
         ota_frame_done();
         if (cmd == BB_CMD_IDENTITY) {
             char id[140], *d = id;
@@ -285,6 +290,10 @@ static void bb_service(void (*stop)(void), void (*play)(void), uint32_t playing,
             if (!refused)
                 play();
             len = bb_sx_ack(out, cmd, refused);
+        } else if (cmd == BB_CMD_SELECT) {
+            uint32_t refused = !select || !has_style || playing || master || !bb_mst.held ||
+                               bb_boot_mode != BB_BOOT_NORMAL || bb_bank_writer_held();
+            len = bb_sx_ack(out, cmd, refused || select(arg, now, funk));
         } else if (cmd == BB_CMD_RELEASE) {
             bb_master_release(&bb_mst);
             len = bb_sx_ack(out, cmd, 0);
@@ -466,7 +475,7 @@ static void bb_safe_mode(void)            /* never returns */
         fm1_wdt_feed();
         usb_retry(milliseconds);
         bb_boot_healthy(&bb_boot_rec, milliseconds);
-        bb_service(0, 0, 0, 0);
+        bb_service(0, 0, 0, 0, 0);
         bb_bank_console_service(0, 0, 0);
         {
             uint32_t moved = 0;

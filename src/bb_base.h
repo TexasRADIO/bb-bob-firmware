@@ -30,6 +30,8 @@
  *                  overlong frames, queued frames (read-only; R45 app only)
  *   0F PLAY 01    start the prepared song for a muted hardware test; requires a preceding STOP hold,
  *                  normal boot and an idle bank writer. STOP remains available throughout -> ack
+ *   10 SELECT <song 0-127> <Now 0-100> <FUNK 0-100>  load one song and style for a muted hardware test; needs
+ *                  the same STOP hold as PLAY and starts nothing (R52)           -> ack
  * IDENTITY carries the full 64-hex-digit application SHA-256 when built with SW_BOB_FULL_SHA.
  *   ack: F0 7D 42 42 7F <cmd> <0 ok | 1 refused> F7 */
 #ifndef BB_BASE_H
@@ -42,7 +44,7 @@
 enum { BB_CMD_IDENTITY = 1, BB_CMD_STOP = 2, BB_CMD_TELEMETRY = 3, BB_CMD_RELEASE = 4, BB_CMD_SAFE = 5,
        BB_CMD_PING = 6, BB_CMD_SELFTEST = 7, BB_CMD_RESET = 8, BB_CMD_FAULT = 9, BB_CMD_PROFILE = 10,
        BB_CMD_PROFILE_SET = 11, BB_CMD_CONTEXT = 12, BB_CMD_CONTEXT_SET = 13,
-       BB_CMD_RX_STATS = 14, BB_CMD_PLAY = 15, BB_CMD_ACK = 0x7F };
+       BB_CMD_RX_STATS = 14, BB_CMD_PLAY = 15, BB_CMD_SELECT = 16, BB_CMD_ACK = 0x7F };
 enum { BB_PROFILE_TIMERS = 1u, BB_PROFILE_FORCE_SYNTH = 2u, BB_PROFILE_DISPLAY_SHIFT = 2u,
        BB_PROFILE_DISPLAY_NORMAL = 0u, BB_PROFILE_DISPLAY_NO_ART = 1u, BB_PROFILE_DISPLAY_FROZEN = 2u,
        BB_PROFILE_DISPLAY_MASK = 3u << BB_PROFILE_DISPLAY_SHIFT, BB_PROFILE_DISPLAY_SETTLED = 16u };

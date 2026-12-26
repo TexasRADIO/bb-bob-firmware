@@ -36,6 +36,7 @@
 static int ota_wire_send(const uint8_t *p, uint32_t n);
 static int ota_frame_get(const uint8_t **p, uint32_t *n);
 static void ota_frame_done(void);
+static int ota_frame_reserved(const uint8_t *p, uint32_t n);   /* 1: a BB-BOB command, bb_service's to take */
 static uint32_t ota_now_ms(void);
 static void ota_idle(void);
 static int ota_erase(uint32_t off);
@@ -161,8 +162,15 @@ static uint32_t ota_take(void)
 static void ota_service(void)
 {
     /* Unknown SysEx, including frames from retired editor hosts, must be
-       released so a later updater handshake can use the one USB input slot. */
-    uint32_t d = ota_take();
+       released so a later updater handshake can use the one USB input slot.
+       A BB-BOB command that arrived after bb_service last looked is not
+       unknown: leave it for the next pass. Until R52 it was dropped here, so
+       about one command in thirty (STOP included) had no effect and no reply. */
+    const uint8_t *p;
+    uint32_t n, d;
+    if (!ota_frame_get(&p, &n) || ota_frame_reserved(p, n))
+        return;                          /* nothing yet: ota_take must not find one we have not looked at */
+    d = ota_take();
     if (d == 7u && ota_dec[2] == 0x11)
         ota_reply_identity();
 }

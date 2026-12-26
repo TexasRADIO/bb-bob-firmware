@@ -26,7 +26,18 @@ static void fresh(sw_engine *e,sw_panel *p) {
 }
 static void keep(sw_engine *e,sw_panel *p) {
  if(e->pending_ready||e->classic_request||p->request) {say(p,"WAIT FOR NEXT BAR");return;}
- sw_keep *k=&p->keeps[p->slot];k->valid=1;k->seed=e->song.seed;k->classic_id=e->song.classic_id;k->key=e->song.key;k->form=e->song.form;k->bpm=e->bpm;k->players=e->players;k->swing=(uint8_t)e->swing;k->modern=(uint8_t)(e->modern_target*100.f+.5f);k->hiphop=(uint8_t)(e->hiphop_target*100.f+.5f);k->air=(uint8_t)(e->air*100.f+.5f);k->glow=(uint8_t)(e->glow*100.f+.5f);k->swell=(uint8_t)(e->swell*100.f+.5f);k->fiddle=e->fiddle_colour;k->texture=e->texture;k->auto_bob=e->auto_calls;k->source_solos=e->source_solos;say(p,"KEPT UNTIL POWER OFF");
+ for(uint32_t i=0;i<8;i++)p->keeps_before[i]=p->keeps[i];
+ p->keeps_undo=1;
+ sw_keep *k=&p->keeps[p->slot];k->valid=1;k->seed=e->song.seed;k->classic_id=e->song.classic_id;k->key=e->song.key;k->form=e->song.form;k->bpm=e->bpm;k->players=e->players;k->swing=(uint8_t)e->swing;k->modern=(uint8_t)(e->modern_target*100.f+.5f);k->hiphop=(uint8_t)(e->hiphop_target*100.f+.5f);k->air=(uint8_t)(e->air*100.f+.5f);k->glow=(uint8_t)(e->glow*100.f+.5f);k->swell=(uint8_t)(e->swell*100.f+.5f);k->fiddle=e->fiddle_colour;k->texture=e->texture;k->auto_bob=e->auto_calls;k->source_solos=e->source_solos;
+ p->keeps_dirty=p->keep_store;say(p,!p->keep_store?"KEPT UNTIL POWER OFF":e->playing?"KEPT - SAVES WHEN YOU STOP":"KEPT");
+}
+static void keep_undo(sw_panel *p) {
+ if(!p->keeps_undo) {say(p,"NOTHING TO UNDO");return;}
+ for(uint32_t i=0;i<8;i++) {sw_keep now=p->keeps[i];p->keeps[i]=p->keeps_before[i];p->keeps_before[i]=now;}
+ p->keeps_undo^=3u;p->keeps_dirty=p->keep_store;say(p,p->keeps_undo==1u?"LAST KEEP IS BACK":"LAST KEEP UNDONE");
+}
+void sw_panel_keeps_saved(sw_panel *p,uint32_t ok) {
+ p->keeps_dirty=0;say(p,ok?"KEEPS SAVED":"NOT SAVED - KEPT TILL POWER OFF");
 }
 void sw_panel_edge(sw_engine *e,sw_panel *p,uint32_t id,uint32_t down) {
  if(id>=14)return;sw_panel_touch(p);
@@ -126,7 +137,8 @@ void sw_panel_button(sw_engine *e,sw_panel *p,uint32_t id) {
   else if(p->page==SWP_KEEPS) {if(p->keeps[p->slot].valid) {e->pending_ready=0;e->classic_request=0;p->request=2;queued(e,p,SWP_Q_SONG,p->keeps[p->slot].classic_id);page(e,p,SWP_DIRECT);}else say(p,"EMPTY KEEP");}
   else {uint32_t encore=p->encore_ms&&!e->playing;sw_command(e,SW_PLAY,0);if(!e->playing)sw_panel_release(e,p);
    else if(encore) {sw_command(e,SW_HOLLER,0);react(e,5);say(p,"ENCORE!");}p->encore_ms=0;}break;
- case SWP_REC:fresh(e,p);queued(e,p,SWP_Q_SONG,0);page(e,p,SWP_DIRECT);break;
+ case SWP_REC:if(p->page==SWP_KEEPS&&!e->title) {keep_undo(p);break;}
+  fresh(e,p);queued(e,p,SWP_Q_SONG,0);page(e,p,SWP_DIRECT);break;
  }
 }
 void sw_panel_encoder(sw_engine *e,sw_panel *p,uint32_t id,int32_t steps) {
